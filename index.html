@@ -7,8 +7,8 @@
 body{margin:0;font-family:ui-rounded,-apple-system,"Segoe UI",sans-serif;color:#1d1640;background:#2b1a6b}
 section{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;padding:56px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 #top{background:linear-gradient(160deg,#2b1a6b,#8a2be2 55%,#ff5d8f);color:#fff;text-align:center}
-#p10{background:linear-gradient(165deg,#ff5d8f,#ff9f1c 55%,#ffd23f)}
-#block{background:linear-gradient(165deg,#ffd23f,#2ec4b6 45%,#2563eb)}
+.bg-p10{background:linear-gradient(165deg,#ff5d8f,#ff9f1c 55%,#ffd23f)}
+.bg-block{background:linear-gradient(165deg,#ffd23f,#2ec4b6 45%,#2563eb)}
 h1{font-size:2.8rem;margin:0;line-height:1.05}h2{font-size:2rem;margin:0}
 a{color:inherit}.go{display:inline-block;background:#fff;color:#1d1640;padding:12px 20px;border-radius:99px;font-weight:700;text-decoration:none;margin:6px}
 .card{position:relative;width:100%;max-width:520px;background:rgba(255,255,255,.93);border-radius:24px;padding:18px;box-shadow:0 14px 40px rgba(30,10,60,.25)}
@@ -16,7 +16,10 @@ a{color:inherit}.go{display:inline-block;background:#fff;color:#1d1640;padding:1
 .r.on{opacity:1;transform:none}
 .deko{position:absolute;inset:0;pointer-events:none}
 .deko i{position:absolute;font-style:normal;font-weight:800;font-size:2rem;width:56px;height:78px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;opacity:.55;animation:f 7s ease-in-out infinite alternate}
-#block .deko i{height:56px}
+.bg-block .deko i{height:56px}
+.view{display:none;justify-content:flex-start;padding-top:calc(16px + env(safe-area-inset-top))}.view.open{display:flex}
+body.game #home{display:none}body.game{overscroll-behavior-y:contain}
+.back{align-self:flex-start;position:relative;z-index:2;margin:0}
 @keyframes f{to{translate:0 -26px;rotate:14deg}}
 input,button,select{font:inherit;border-radius:12px;border:2px solid #d9d3f0;padding:10px 12px;color:inherit;background:#fff}
 button{font-weight:700;cursor:pointer}.main{background:#1d1640;border-color:#1d1640;color:#fff;width:100%;margin-top:10px}
@@ -28,16 +31,22 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td,th{text-align:left;pad
 .msg{font-weight:700;margin:8px 0}footer{color:#fff;text-align:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom));font-size:.9rem}
 @media(prefers-reduced-motion:reduce){.r{opacity:1;transform:none;transition:none}.deko i{animation:none}html{scroll-behavior:auto}}
 </style></head><body>
+<div id="home">
 <section id="top">
  <div class="r"><h1>Neuland<br>Arcade</h1><p>Deine Punkte zählen sich jetzt von selbst.</p>
- <a class="go" href="#p10">🃏 Phase 10</a><a class="go" href="#block">🎲 Punkteblock</a></div>
+ <a class="go" href="#phase10">🃏 Phase 10</a><a class="go" href="#block">🎲 Punkteblock</a></div>
  <p class="r">Scroll runter ↓</p>
  <a class="r" href="https://neuland-lap.github.io/neuland/">‹ zurück zu Neuland</a>
 </section>
-<section id="p10"><div class="deko" data-z="1,5,10,12,★,7"></div>
- <h2 class="r">🃏 Phase 10</h2><div class="card r" id="a"></div></section>
-<section id="block"><div class="deko" data-z="⚀,⚁,⚂,⚃,⚄,⚅"></div>
- <h2 class="r">🎲 Punkteblock</h2><div class="card r" id="b"></div></section>
+<section class="bg-p10"><div class="deko" data-z="1,5,10,12,★,7"></div>
+ <h2 class="r">🃏 Phase 10</h2><div class="card r"><p>Karten antippen, der Rest rechnet sich selbst.</p><a class="go" style="background:#1d1640;color:#fff" href="#phase10">Spielen</a></div></section>
+<section class="bg-block"><div class="deko" data-z="⚀,⚁,⚂,⚃,⚄,⚅"></div>
+ <h2 class="r">🎲 Punkteblock</h2><div class="card r"><p>Punkte für jedes andere Spiel.</p><a class="go" style="background:#1d1640;color:#fff" href="#block">Spielen</a></div></section>
+</div>
+<section class="view bg-p10" id="phase10"><a class="go back" href="#">‹ Arcade</a>
+ <h2>🃏 Phase 10</h2><div class="card" id="a"></div></section>
+<section class="view bg-block" id="block"><a class="go back" href="#">‹ Arcade</a>
+ <h2>🎲 Punkteblock</h2><div class="card" id="b"></div></section>
 <footer>Privates Fanprojekt, nicht von Mattel. Alles bleibt in deinem Browser.<br>
 <a href="https://neuland-lap.github.io/neuland/impressum.html">Impressum</a> · <a href="https://neuland-lap.github.io/neuland/datenschutz.html">Datenschutz</a></footer>
 <script>
@@ -49,7 +58,8 @@ function names(t){return t.split('\n').map(function(s){return s.trim()}).filter(
 var PH=['2 Drillinge','Drilling + Viererfolge','Vierling + Viererfolge','Siebenerfolge','Achterfolge','Neunerfolge','2 Vierlinge','7 Karten einer Farbe','Fünfling + Zwilling','Fünfling + Drilling'];
 var K=[['1–9',5],['10–12',10],['Aus­setzen',15],['Joker',25]];
 var A=load('arcade-p10'),draft,msg='';
-function fresh(){draft={w:-1,p:A?A.p.map(function(){return {ok:false,c:[0,0,0,0]}}):[]}}
+function fresh(){draft={w:-1,p:A?A.p.map(function(){return {ok:false,c:[0,0,0,0]}}):[]};keep()}
+function keep(){store('arcade-p10-runde',draft)}
 function sum(c){return c.reduce(function(s,n,i){return s+n*K[i][1]},0)}
 function drawA(){
  var e=$('a'),h='';
@@ -85,9 +95,9 @@ $('a').onclick=function(ev){
  if(a==='round')round();
  if(a==='undo'){var o=JSON.parse(A.h.pop());A.p=o.p;A.r=o.r;A.tie=o.tie;A.end=o.end;fresh()}
  if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}A=null}
- store('arcade-p10',A);drawA();
+ store('arcade-p10',A);keep();drawA();
 };
-$('a').onchange=function(ev){var t=ev.target;if(t.id==='aw'){draft.w=+t.value;drawA()}else if(t.dataset.ok)draft.p[+t.dataset.ok].ok=t.checked};
+$('a').onchange=function(ev){var t=ev.target;if(t.id==='aw'){draft.w=+t.value;drawA()}else if(t.dataset.ok)draft.p[+t.dataset.ok].ok=t.checked;keep()};
 
 var B=load('arcade-block');
 function drawB(m){
@@ -110,5 +120,17 @@ $('b').onchange=function(ev){if(ev.target.id==='bl'){B.low=ev.target.checked;sto
 document.querySelectorAll('.deko').forEach(function(d){d.dataset.z.split(',').forEach(function(z,i){var c=document.createElement('i');c.textContent=z;c.style.cssText='left:'+(i%2?84-i:2+i)+'%;top:'+(4+i*16)+'%;color:hsl('+i*60+' 80% 45%);rotate:'+(i%2?12:-12)+'deg;animation-delay:-'+i+'s';d.appendChild(c)})});
 var els=document.querySelectorAll('.r');
 if(window.IntersectionObserver){var io=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.08});els.forEach(function(x){io.observe(x)})}else els.forEach(function(x){x.classList.add('on')});
-fresh();drawA();drawB();
+var old=load('arcade-p10-runde');
+if(A&&old&&old.p&&old.p.length===A.p.length)draft=old;else fresh();
+drawA();drawB();
+var pos=0;
+function route(){
+ var h=location.hash.slice(1),g=h==='phase10'||h==='block';
+ if(g&&!document.body.classList.contains('game'))pos=scrollY;
+ document.body.classList.toggle('game',g);
+ document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('open',v.id===h)});
+ window.scrollTo({top:g?0:pos,behavior:'instant'});
+}
+history.scrollRestoration='manual';
+addEventListener('hashchange',route);route();
 </script></body></html>
