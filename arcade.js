@@ -104,6 +104,8 @@ if($('b'))drawB();
 function namen(){
  var l=load('arcade-namen')||[];
  if(!load('arcade-namen'))(load('arcade-verlauf')||[]).forEach(function(x){x.s.forEach(function(p){if(l.indexOf(p[0])<0)l.push(p[0])})});
+ // einmal eigenständig speichern, damit die Namen ohne Verlauf bleiben
+ if(!load('arcade-namen')&&l.length)store('arcade-namen',l);
  return l;
 }
 function chip(n,on){return '<button type="button" data-n="'+esc(n)+'" style="margin:0 6px 6px 0;padding:6px 12px;border-radius:99px'+(on?';background:#1d1640;border-color:#1d1640;color:#fff':'')+'">'+esc(n)+'</button>'}
