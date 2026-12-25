@@ -60,6 +60,24 @@ function verboten(){
  });
 }
 var Q=mix('im Lotto gewinnen und es vergessen;den Bus verpassen;berühmt werden;bei einem Horrorfilm schreien;eine Woche ohne Handy schaffen;im Unterricht einschlafen;ein Haustier heimlich mitbringen;Bürgermeister werden;sich im Supermarkt verlaufen;eine eigene Firma gründen;nachts den Kühlschrank plündern;auf den Mond fliegen;beim Lachen nicht mehr aufhören;den Geburtstag eines Freundes vergessen;eine Zombie-Apokalypse überleben;ein Video drehen, das alle sehen;den Haustürschlüssel verlieren;als Erstes zu spät kommen;mit einem Fremden ein langes Gespräch anfangen;beim Kochen die Küche verwüsten'.split(';')),qi=0;
-function eher(){show('<p>Auf drei zeigen alle auf eine Person.</p><p class="big">Wer würde eher '+Q[qi++%Q.length]+'?</p>'+btn('n','Nächste Frage'));on('n',eher)}
+function eher(){
+ var S=load('arcade-eher');
+ if(!S){
+  show('<p><b>Wer ist dabei?</b> Mindestens 2, ein Name pro Zeile.</p><textarea></textarea><button id="s" class="main" data-a="start">Los</button><p id="m" class="msg"></p>');
+  $('s').onclick=function(){var n=names(e.querySelector('textarea').value).filter(function(x,i,a){return a.indexOf(x)===i});if(n.length<2){$('m').textContent='Bitte mindestens 2 Namen.';return}store('arcade-eher',{n:n,h:[]});eher()};
+  return;
+ }
+ var frage=Q[qi%Q.length],z=S.n.map(function(n){return S.h.filter(function(x){return x===n}).length}),max=Math.max.apply(null,z);
+ var reihe=S.n.map(function(n,i){return [n,z[i]]}).sort(function(a,b){return b[1]-a[1]});
+ show('<p>Auf drei zeigen alle auf eine Person. Dann den Namen antippen.</p><p class="big">Wer würde eher '+frage+'?</p>'+
+  S.n.map(function(n,i){return '<button class="wahl" data-i="'+i+'" style="margin:4px;padding:12px 18px">'+esc(n)+'</button>'}).join('')+
+  btn('n','Überspringen','main grau')+'<h3>📊 Statistik · '+S.h.length+(S.h.length===1?' Frage':' Fragen')+'</h3>'+
+  reihe.map(function(r){return '<div style="text-align:left;margin:8px 0">'+(r[1]&&r[1]===max?'👑 ':'')+esc(r[0])+' <b style="float:right">'+r[1]+'×</b><div style="height:10px;border-radius:9px;background:#ff4fd8;width:'+(max?Math.max(3,100*r[1]/max):3)+'%"></div></div>'}).join('')+
+  btn('u','Letzte Stimme zurück','main grau')+btn('neu','Neue Runde','main rot'));
+ [].forEach.call(e.querySelectorAll('.wahl'),function(b){b.onclick=function(ev){ev.stopPropagation();S.h.push(S.n[+b.dataset.i]);store('arcade-eher',S);qi++;eher()}});
+ on('n',function(){qi++;eher()});
+ on('u',function(){S.h.pop();store('arcade-eher',S);eher()});
+ $('neu').onclick=function(ev){ev.stopPropagation();if(!this.dataset.sure){this.dataset.sure=1;this.textContent='Statistik wirklich löschen?';return}store('arcade-eher',null);eher()};
+}
 ({impostor:impostor,bombe:bombe,duell:duell,verboten:verboten,eher:eher})[g]();
 })();
