@@ -2,7 +2,33 @@
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function store(k,v){try{merke(k,v);localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+// ein gemeinsamer Verlauf für alle Spiele
+function merke(k,v){
+ var g={'arcade-p10':'🃏 Phase 10','arcade-kniffel':'🎲 Kniffel','arcade-wizard':'🧙 Wizard','arcade-block':'📝 Punkteblock'}[k];
+ if(!g||!v)return;
+ if(!v.id)v.id=Date.now();
+ var done=false,s=[],low=false;
+ function add(r,i){return r+i}
+ if(k==='arcade-p10'){done=!!v.end;s=v.p.map(function(p){return [p.n,p.s]})}
+ else if(k==='arcade-kniffel'){done=v.v.every(function(x){return Object.keys(x).filter(function(i){return x[i]!==''}).length===13});
+  s=v.n.map(function(n,p){var u=0,l=0;for(var i=0;i<13;i++){var w=+v.v[p][i]||0;if(i<6)u+=w;else l+=w}return [n,u+l+(u>=63?35:0)]})}
+ else{done=k==='arcade-block'?v.r.length>0:v.r.length===60/v.n.length;low=!!v.low;s=v.n.map(function(n,i){return [n,v.r.reduce(function(r,x){return add(r,x[i])},0)]})}
+ var l=load('arcade-verlauf')||[],old=l.filter(function(x){return x.id===v.id})[0];
+ l=l.filter(function(x){return x.id!==v.id});
+ if(done){
+  s.sort(function(a,b){return low?a[1]-b[1]:b[1]-a[1]});
+  var w=k==='arcade-p10'?v.end:s.filter(function(x){return x[1]===s[0][1]}).map(function(x){return x[0]}).join(' und ');
+  l.unshift({id:v.id,g:g,t:old?old.t:Date.now(),w:w,s:s});
+ }
+ localStorage.setItem('arcade-verlauf',JSON.stringify(l.slice(0,50)));
+}
+function drawV(){
+ var e=$('v');if(!e)return;var l=load('arcade-verlauf')||[];
+ e.innerHTML=l.length?l.map(function(x){return '<div class="p"><div class="row"><b>'+x.g+'</b><small>'+new Date(x.t).toLocaleDateString('de-DE')+'</small></div><div>🏆 '+esc(x.w)+'</div><small>'+x.s.map(function(p){return esc(p[0])+' '+p[1]}).join(' · ')+'</small></div>'}).join('')+'<button id="vx" style="margin-top:10px">Verlauf löschen</button>':'<p>Noch keine Spiele. Fertige Runden landen hier.</p>';
+ if($('vx'))$('vx').onclick=function(){if(!this.dataset.sure){this.dataset.sure=1;this.textContent='Wirklich löschen?';return}try{localStorage.removeItem('arcade-verlauf')}catch(x){}drawV()};
+}
+addEventListener('pageshow',drawV);
 function names(t){return t.split('\n').map(function(s){return s.trim()}).filter(Boolean)}
 var PH=['2 Drillinge','Drilling + Viererfolge','Vierling + Viererfolge','Siebenerfolge','Achterfolge','Neunerfolge','2 Vierlinge','7 Karten einer Farbe','Fünfling + Zwilling','Fünfling + Drilling'];
 var K=[['1–9',5],['10–12',10],['Aus­setzen',15],['Joker',25]];
