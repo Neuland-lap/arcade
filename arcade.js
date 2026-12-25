@@ -26,7 +26,7 @@ function merke(k,v){
 function drawV(){
  var e=$('v');if(!e)return;var l=load('arcade-verlauf')||[];
  e.innerHTML=l.length?l.map(function(x){return '<div class="p"><div class="row"><b>'+x.g+'</b><small>'+new Date(x.t).toLocaleDateString('de-DE')+'</small></div><div>🏆 '+esc(x.w)+'</div><small>'+x.s.map(function(p){return esc(p[0])+' '+p[1]}).join(' · ')+'</small></div>'}).join('')+'<button id="vx" style="margin-top:10px">Verlauf löschen</button>':'<p>Noch keine Spiele. Fertige Runden landen hier.</p>';
- if($('vx'))$('vx').onclick=function(){if(!this.dataset.sure){this.dataset.sure=1;this.textContent='Wirklich löschen?';return}try{localStorage.removeItem('arcade-verlauf')}catch(x){}drawV()};
+ if($('vx'))$('vx').onclick=function(){if(!this.dataset.sure){this.dataset.sure=1;this.textContent='Wirklich löschen?';return}try{localStorage.removeItem('arcade-verlauf')}catch(x){}drawV();drawD()};
 }
 addEventListener('pageshow',drawV);
 function names(t){return t.split('\n').map(function(s){return s.trim()}).filter(Boolean)}
@@ -99,3 +99,53 @@ var old=load('arcade-p10-runde');
 if($('a')){if(A&&old&&old.p&&old.p.length===A.p.length)draft=old;else fresh();
 drawA()}
 if($('b'))drawB();
+
+// ---- gespeicherte Namen ----
+function namen(){
+ var l=load('arcade-namen')||[];
+ if(!load('arcade-namen'))(load('arcade-verlauf')||[]).forEach(function(x){x.s.forEach(function(p){if(l.indexOf(p[0])<0)l.push(p[0])})});
+ return l;
+}
+function chip(n,on){return '<button type="button" data-n="'+esc(n)+'" style="margin:0 6px 6px 0;padding:6px 12px;border-radius:99px'+(on?';background:#1d1640;border-color:#1d1640;color:#fff':'')+'">'+esc(n)+'</button>'}
+document.addEventListener('submit',function(e){e.preventDefault()});
+// beim Start eines Spiels die Namen merken
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('button[data-a="start"]');if(!b)return;
+ var t=b.parentNode.querySelector('textarea');if(!t)return;
+ var l=namen();names(t.value).forEach(function(n){if(!l.some(function(x){return x.toLowerCase()===n.toLowerCase()}))l.push(n)});
+ store('arcade-namen',l);
+},true);
+function chips(){
+ var t=document.querySelector('.card textarea');if(!t||t.dataset.c||!namen().length)return;t.dataset.c=1;
+ var d=document.createElement('div');
+ function paint(){var v=names(t.value);d.innerHTML='<small>Antippen zum Eintragen, nochmal zum Entfernen:</small><br>'+namen().map(function(n){return chip(n,v.indexOf(n)>=0)}).join('')}
+ d.onclick=function(e){e.stopPropagation();var b=e.target.closest('button');if(!b)return;var n=b.dataset.n,v=names(t.value),i=v.indexOf(n);if(i<0)v.push(n);else v.splice(i,1);t.value=v.join('\n');paint()};
+ t.addEventListener('input',paint);t.parentNode.insertBefore(d,t);paint();
+}
+new MutationObserver(chips).observe(document.body,{childList:true,subtree:true});chips();
+
+// ---- Dashboard ----
+var wahl=[],genau=true,weg=false;
+function drawD(){
+ var e=$('d');if(!e)return;
+ var alle=namen(),l=load('arcade-verlauf')||[];
+ if(!alle.length){e.innerHTML='<p>Sobald ihr gespielt habt, seht ihr hier, wer am meisten gewinnt.</p>';return}
+ wahl=wahl.filter(function(n){return alle.indexOf(n)>=0});
+ var f=l.filter(function(x){var p=x.s.map(function(s){return s[0]});return wahl.every(function(n){return p.indexOf(n)>=0})&&(!genau||!wahl.length||p.length===wahl.length)});
+ var w={},art={};
+ f.forEach(function(x){art[x.g]=(art[x.g]||0)+1;x.s.forEach(function(s){w[s[0]]=w[s[0]]||0});x.w.split(' und ').forEach(function(n){w[n]=(w[n]||0)+1})});
+ var r=Object.keys(w).sort(function(a,b){return w[b]-w[a]}),max=r.length?w[r[0]]:0;
+ e.innerHTML='<p><b>Wer war dabei?</b> Nichts gewählt heißt alle.</p>'+alle.map(function(n){return chip(n,wahl.indexOf(n)>=0)}).join('')+
+  '<p><label><input type="checkbox" id="dg"'+(genau?' checked':'')+'> nur Spiele mit genau diesen Leuten</label></p>'+
+  (f.length?'<p class="msg">'+f.length+(f.length>1?' Spiele':' Spiel')+' · '+Object.keys(art).map(function(g){return g+' '+art[g]+'×'}).join(' · ')+'</p>'+r.map(function(n,i){return '<div style="margin:8px 0"><div class="row"><b>'+(w[n]&&w[n]===max?'👑 ':'')+esc(n)+'</b><span>'+w[n]+(w[n]===1?' Sieg':' Siege')+'</span></div><div style="height:12px;border-radius:9px;background:linear-gradient(90deg,#ff5d8f,#ff9f1c);width:'+(max?Math.max(3,100*w[n]/max):3)+'%"></div></div>'}).join(''):'<p>Keine Spiele mit dieser Auswahl.</p>')+
+  '<button id="dw" style="margin-top:8px">'+(weg?'Fertig':'Namen entfernen')+'</button>'+(weg?'<p><small>Tippe oben auf einen Namen, um ihn zu löschen.</small></p>':'');
+}
+if($('d')){
+ $('d').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;
+  if(b.id==='dw')weg=!weg;
+  else if(weg)store('arcade-namen',namen().filter(function(n){return n!==b.dataset.n}));
+  else{var i=wahl.indexOf(b.dataset.n);if(i<0)wahl.push(b.dataset.n);else wahl.splice(i,1)}
+  drawD()};
+ $('d').onchange=function(ev){genau=ev.target.checked;drawD()};
+ addEventListener('pageshow',drawD);drawD();
+}
