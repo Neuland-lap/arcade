@@ -154,13 +154,14 @@ if($('d')){
 }
 
 // ---- Siegeranimation ----
-function feiern(name){
+function feiern(name,warte){
  if(!$('siegcss')){var c=document.createElement('style');c.id='siegcss';c.textContent='#sieg{position:fixed;inset:0;z-index:50;background:rgba(20,8,55,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;color:#fff;animation:ein .3s}#sieg .strahl{position:absolute;width:200vmax;height:200vmax;background:repeating-conic-gradient(rgba(255,210,63,.18) 0 10deg,transparent 10deg 20deg);animation:dreh 18s linear infinite}#sieg .pokal{font-size:8rem;animation:huepf 1s cubic-bezier(.2,1.6,.4,1) both}#sieg b{font-size:2.6rem;position:relative;padding:0 16px;animation:huepf 1s .3s cubic-bezier(.2,1.6,.4,1) both}#sieg i{position:absolute;bottom:-60px;font-style:normal;font-size:2rem;animation:hoch 2.6s ease-out infinite}@keyframes ein{from{opacity:0}}@keyframes dreh{to{rotate:360deg}}@keyframes huepf{from{scale:0}}@keyframes hoch{to{translate:0 -105vh;opacity:0}}@media(prefers-reduced-motion:reduce){#sieg,#sieg *{animation:none!important}#sieg i{display:none}}';document.head.appendChild(c)}
  var alt=$('sieg');if(alt)alt.remove();
  var d=document.createElement('div');d.id='sieg';d.setAttribute('role','status');
- var h='<div class="strahl"></div><div class="pokal" style="position:relative">🏆</div><b>'+esc(name)+'</b><p style="position:relative">gewinnt! Antippen zum Schließen</p>';
+ var h='<div class="strahl"></div><div class="pokal" style="position:relative">🏆</div><b>'+esc(name)+'</b><p style="position:relative">gewinnt! <span>'+(warte?'Kurz warten …':'Antippen zum Schließen')+'</span></p>';
  for(var i=0;i<14;i++)h+='<i style="left:'+(i*7+2)+'%;animation-delay:'+(i*37%20)/10+'s">'+['⭐','🌟','✨','🎉'][i%4]+'</i>';
- d.innerHTML=h;d.onclick=function(){d.remove()};document.body.appendChild(d);
+ d.innerHTML=h;var frei=!warte;d.onclick=function(){if(frei)d.remove()};document.body.appendChild(d);
+ if(warte)setTimeout(function(){frei=true;d.querySelector('span').textContent='Antippen zum Schließen'},warte);
 }
 // Punkteblock hat kein festes Ende: gefeiert wird beim Abschließen mit „Neuer Block“
 document.addEventListener('click',function(e){

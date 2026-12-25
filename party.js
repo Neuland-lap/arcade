@@ -41,7 +41,7 @@ function duell(){
   if(!offen)return;offen=false;clearTimeout(t);var w=gruen?i:1-i;p[w]++;
   text(w===0?'Punkt! ✅':(gruen?'Zu langsam':'Zu früh ❌'),w===1?'Punkt! ✅':(gruen?'Zu langsam':'Zu früh ❌'));
   $('s').hidden=false;$('s').textContent=p[w]===5?'Spieler '+(w+1)+' gewinnt! Neu':'Weiter';
-  if(p[w]===5){$('s').onclick=duell;feiern('Spieler '+(w+1))}
+  if(p[w]===5){$('s').onclick=duell;feiern('Spieler '+(w+1),2000)}
  }});
  $('s').onclick=runde;
 }
