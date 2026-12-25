@@ -2,135 +2,20 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Neuland Arcade</title>
-<style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:ui-rounded,-apple-system,"Segoe UI",sans-serif;color:#1d1640;background:#2b1a6b}
-section{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;padding:56px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-#top{background:linear-gradient(160deg,#2b1a6b,#8a2be2 55%,#ff5d8f);color:#fff;text-align:center}
-.bg-p10{background:linear-gradient(165deg,#ff5d8f,#ff9f1c 55%,#ffd23f)}
-.bg-block{background:linear-gradient(165deg,#ffd23f,#2ec4b6 45%,#2563eb)}
-h1{font-size:2.8rem;margin:0;line-height:1.05}h2{font-size:2rem;margin:0}
-a{color:inherit}.go{display:inline-block;background:#fff;color:#1d1640;padding:12px 20px;border-radius:99px;font-weight:700;text-decoration:none;margin:6px}
-.card{position:relative;width:100%;max-width:520px;background:rgba(255,255,255,.93);border-radius:24px;padding:18px;box-shadow:0 14px 40px rgba(30,10,60,.25)}
-.r{opacity:0;transform:translateY(50px) scale(.96);transition:opacity .7s,transform .7s cubic-bezier(.2,.9,.3,1.2);position:relative}
-.r.on{opacity:1;transform:none}
-.deko{position:absolute;inset:0;pointer-events:none}
-.deko i{position:absolute;font-style:normal;font-weight:800;font-size:2rem;width:56px;height:78px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;opacity:.55;animation:f 7s ease-in-out infinite alternate}
-.bg-block .deko i{height:56px}
-.view{display:none;justify-content:flex-start;padding-top:calc(16px + env(safe-area-inset-top))}.view.open{display:flex}
-body.game #home{display:none}body.game{overscroll-behavior-y:contain}
-.back{align-self:flex-start;position:relative;z-index:2;margin:0}
-@keyframes f{to{translate:0 -26px;rotate:14deg}}
-input,button,select{font:inherit;border-radius:12px;border:2px solid #d9d3f0;padding:10px 12px;color:inherit;background:#fff}
-button{font-weight:700;cursor:pointer}.main{background:#1d1640;border-color:#1d1640;color:#fff;width:100%;margin-top:10px}
-textarea{width:100%;font:inherit;border-radius:12px;border:2px solid #d9d3f0;padding:10px;min-height:110px}
-.p{border-top:2px solid #eeeafc;padding:10px 0}.z{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-.z button{padding:8px 2px;font-size:.85rem;line-height:1.3}.z button.has{background:#ffd23f;border-color:#ff9f1c}
-table{width:100%;border-collapse:collapse;margin:8px 0}td,th{text-align:left;padding:7px 4px;border-bottom:1px solid #e6e1f7}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.msg{font-weight:700;margin:8px 0}footer{color:#fff;text-align:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom));font-size:.9rem}
-@media(prefers-reduced-motion:reduce){.r{opacity:1;transform:none;transition:none}.deko i{animation:none}html{scroll-behavior:auto}}
-</style></head><body>
+<link rel="stylesheet" href="arcade.css?v=2">
+</head><body>
 <div id="home">
 <section id="top">
  <div class="r"><h1>Neuland<br>Arcade</h1><p>Deine Punkte zählen sich jetzt von selbst.</p>
- <a class="go" href="#phase10">🃏 Phase 10</a><a class="go" href="#block">🎲 Punkteblock</a></div>
+ <a class="go" href="phase10.html">🃏 Phase 10</a><a class="go" href="block.html">🎲 Punkteblock</a></div>
  <p class="r">Scroll runter ↓</p>
  <a class="r" href="https://neuland-lap.github.io/neuland/">‹ zurück zu Neuland</a>
 </section>
 <section class="bg-p10"><div class="deko" data-z="1,5,10,12,★,7"></div>
- <h2 class="r">🃏 Phase 10</h2><div class="card r"><p>Karten antippen, der Rest rechnet sich selbst.</p><a class="go" style="background:#1d1640;color:#fff" href="#phase10">Spielen</a></div></section>
+ <h2 class="r">🃏 Phase 10</h2><div class="card r"><p>Karten antippen, der Rest rechnet sich selbst.</p><a class="go" style="background:#1d1640;color:#fff" href="phase10.html">Spielen</a></div></section>
 <section class="bg-block"><div class="deko" data-z="⚀,⚁,⚂,⚃,⚄,⚅"></div>
- <h2 class="r">🎲 Punkteblock</h2><div class="card r"><p>Punkte für jedes andere Spiel.</p><a class="go" style="background:#1d1640;color:#fff" href="#block">Spielen</a></div></section>
+ <h2 class="r">🎲 Punkteblock</h2><div class="card r"><p>Punkte für jedes andere Spiel.</p><a class="go" style="background:#1d1640;color:#fff" href="block.html">Spielen</a></div></section>
 </div>
-<section class="view bg-p10" id="phase10"><a class="go back" href="#">‹ Arcade</a>
- <h2>🃏 Phase 10</h2><div class="card" id="a"></div></section>
-<section class="view bg-block" id="block"><a class="go back" href="#">‹ Arcade</a>
- <h2>🎲 Punkteblock</h2><div class="card" id="b"></div></section>
 <footer>Privates Fanprojekt, nicht von Mattel. Alles bleibt in deinem Browser.<br>
 <a href="https://neuland-lap.github.io/neuland/impressum.html">Impressum</a> · <a href="https://neuland-lap.github.io/neuland/datenschutz.html">Datenschutz</a></footer>
-<script>
-function $(i){return document.getElementById(i)}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
-function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function names(t){return t.split('\n').map(function(s){return s.trim()}).filter(Boolean)}
-var PH=['2 Drillinge','Drilling + Viererfolge','Vierling + Viererfolge','Siebenerfolge','Achterfolge','Neunerfolge','2 Vierlinge','7 Karten einer Farbe','Fünfling + Zwilling','Fünfling + Drilling'];
-var K=[['1–9',5],['10–12',10],['Aus­setzen',15],['Joker',25]];
-var A=load('arcade-p10'),draft,msg='';
-function fresh(){draft={w:-1,p:A?A.p.map(function(){return {ok:false,c:[0,0,0,0]}}):[]};keep()}
-function keep(){store('arcade-p10-runde',draft)}
-function sum(c){return c.reduce(function(s,n,i){return s+n*K[i][1]},0)}
-function drawA(){
- var e=$('a'),h='';
- if(!A){e.innerHTML='<p><b>Wer spielt?</b> 2 bis 6 Namen, einer pro Zeile.</p><textarea id="an" placeholder="Anna&#10;Tom"></textarea><button class="main" data-a="start">Spiel starten</button><div class="msg">'+msg+'</div>';return}
- h='<table><tr><th>Name</th><th>Phase</th><th>Punkte</th></tr>'+A.p.map(function(p){return '<tr><td>'+esc(p.n)+'</td><td><b>'+Math.min(p.ph,10)+'</b><br><small>'+PH[Math.min(p.ph,10)-1]+'</small></td><td><b>'+p.s+'</b></td></tr>'}).join('')+'</table>';
- if(!A.end){
-  h+='<p><b>Runde '+(A.r+1)+':</b> Wer ist fertig geworden?</p><select id="aw" style="width:100%"><option value="-1">Bitte wählen</option>'+A.p.map(function(p,i){return A.tie&&A.tie.indexOf(i)<0?'':'<option value="'+i+'"'+(draft.w===i?' selected':'')+'>'+esc(p.n)+'</option>'}).join('')+'</select>';
-  if(!A.tie)A.p.forEach(function(p,i){if(i===draft.w)return;var d=draft.p[i];
-   h+='<div class="p"><div class="row"><b>'+esc(p.n)+'</b><label><input type="checkbox" data-ok="'+i+'"'+(d.ok?' checked':'')+'> Phase geschafft</label></div><div class="z">'+K.map(function(k,j){return '<button data-a="add" data-i="'+i+'" data-j="'+j+'" class="'+(d.c[j]?'has':'')+'">'+k[0]+'<br>× '+d.c[j]+'</button>'}).join('')+'</div><div class="row"><small>+'+sum(d.c)+' Punkte</small><button data-a="zero" data-i="'+i+'">Karten löschen</button></div></div>'});
-  h+='<button class="main" data-a="round">Runde werten</button>';
- }
- h+='<div class="msg">'+msg+'</div><div class="row"><button data-a="undo"'+(A.h.length?'':' disabled')+'>Runde zurück</button><button data-a="new">Neues Spiel</button></div>';
- e.innerHTML=h;
-}
-function round(){
- if(draft.w<0){msg='Wähl erst aus, wer fertig geworden ist.';return}
- A.h.push(JSON.stringify({p:A.p,r:A.r,tie:A.tie||null,end:A.end||''}));
- if(A.tie){A.end=A.p[draft.w].n;A.r++}
- else{
-  A.p.forEach(function(p,i){if(i===draft.w)p.ph++;else{p.s+=sum(draft.p[i].c);if(draft.p[i].ok)p.ph++}});A.r++;
-  var f=A.p.filter(function(p){return p.ph>10});
-  if(f.length){var min=Math.min.apply(null,f.map(function(p){return p.s})),best=f.filter(function(p){return p.s===min});
-   if(best.length===1)A.end=best[0].n;else{A.tie=best.map(function(p){return A.p.indexOf(p)});best.forEach(function(p){p.ph=10})}}
- }
- msg=A.end?'🏆 '+esc(A.end)+' gewinnt!':A.tie?'Gleichstand! Stechen in Phase 10: Wer zuerst fertig ist, gewinnt.':'Runde gespeichert.';
- fresh();
-}
-$('a').onclick=function(ev){
- var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,i=+b.dataset.i;msg='';
- if(a==='start'){var n=names($('an').value);if(n.length<2||n.length>6){msg='Bitte 2 bis 6 Namen eintragen.';var t=$('an').value;drawA();$('an').value=t;return}A={p:n.map(function(x){return {n:x,ph:1,s:0}}),r:0,h:[]};fresh()}
- if(a==='add')draft.p[i].c[+b.dataset.j]++;
- if(a==='zero')draft.p[i].c=[0,0,0,0];
- if(a==='round')round();
- if(a==='undo'){var o=JSON.parse(A.h.pop());A.p=o.p;A.r=o.r;A.tie=o.tie;A.end=o.end;fresh()}
- if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}A=null}
- store('arcade-p10',A);keep();drawA();
-};
-$('a').onchange=function(ev){var t=ev.target;if(t.id==='aw'){draft.w=+t.value;drawA()}else if(t.dataset.ok)draft.p[+t.dataset.ok].ok=t.checked;keep()};
-
-var B=load('arcade-block');
-function drawB(m){
- var e=$('b');
- if(!B){e.innerHTML='<p><b>Für jedes andere Spiel.</b> Namen eintragen, einer pro Zeile.</p><textarea id="bn" placeholder="Anna&#10;Tom"></textarea><button class="main" data-a="start">Block öffnen</button><div class="msg">'+(m||'')+'</div>';return}
- var tot=B.n.map(function(_,i){return B.r.reduce(function(s,r){return s+r[i]},0)});
- var best=(B.low?Math.min:Math.max).apply(null,tot);
- e.innerHTML='<label><input type="checkbox" id="bl"'+(B.low?' checked':'')+'> Wenige Punkte gewinnen</label><table>'+B.n.map(function(n,i){return '<tr><td>'+(B.r.length&&tot[i]===best?'👑 ':'')+esc(n)+'</td><td><b>'+tot[i]+'</b></td><td><input class="pt" type="number" placeholder="0" aria-label="Punkte für '+esc(n)+'" style="width:90px"></td></tr>'}).join('')+'</table><button class="main" data-a="add">Runde '+(B.r.length+1)+' eintragen</button><div class="row" style="margin-top:8px"><button data-a="undo">Runde zurück</button><button data-a="new">Neuer Block</button></div>';
-}
-$('b').onclick=function(ev){
- var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a;
- if(a==='start'){var n=names($('bn').value);if(!n.length){drawB('Bitte mindestens einen Namen eintragen.');return}B={n:n,r:[],low:false}}
- if(a==='add')B.r.push([].map.call(document.querySelectorAll('.pt'),function(x){return Number(x.value)||0}));
- if(a==='undo')B.r.pop();
- if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}B=null}
- store('arcade-block',B);drawB();
-};
-$('b').onchange=function(ev){if(ev.target.id==='bl'){B.low=ev.target.checked;store('arcade-block',B);drawB()}};
-
-document.querySelectorAll('.deko').forEach(function(d){d.dataset.z.split(',').forEach(function(z,i){var c=document.createElement('i');c.textContent=z;c.style.cssText='left:'+(i%2?84-i:2+i)+'%;top:'+(4+i*16)+'%;color:hsl('+i*60+' 80% 45%);rotate:'+(i%2?12:-12)+'deg;animation-delay:-'+i+'s';d.appendChild(c)})});
-var els=document.querySelectorAll('.r');
-if(window.IntersectionObserver){var io=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.08});els.forEach(function(x){io.observe(x)})}else els.forEach(function(x){x.classList.add('on')});
-var old=load('arcade-p10-runde');
-if(A&&old&&old.p&&old.p.length===A.p.length)draft=old;else fresh();
-drawA();drawB();
-var pos=0;
-function route(){
- var h=location.hash.slice(1),g=h==='phase10'||h==='block';
- if(g&&!document.body.classList.contains('game'))pos=scrollY;
- document.body.classList.toggle('game',g);
- document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('open',v.id===h)});
- window.scrollTo({top:g?0:pos,behavior:'instant'});
-}
-history.scrollRestoration='manual';
-addEventListener('hashchange',route);route();
-</script></body></html>
+<script src="arcade.js?v=2"></script></body></html>

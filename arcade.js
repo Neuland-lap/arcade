@@ -1,0 +1,75 @@
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function names(t){return t.split('\n').map(function(s){return s.trim()}).filter(Boolean)}
+var PH=['2 Drillinge','Drilling + Viererfolge','Vierling + Viererfolge','Siebenerfolge','Achterfolge','Neunerfolge','2 Vierlinge','7 Karten einer Farbe','Fünfling + Zwilling','Fünfling + Drilling'];
+var K=[['1–9',5],['10–12',10],['Aus­setzen',15],['Joker',25]];
+var A=load('arcade-p10'),draft,msg='';
+function fresh(){draft={w:-1,p:A?A.p.map(function(){return {ok:false,c:[0,0,0,0]}}):[]};keep()}
+function keep(){store('arcade-p10-runde',draft)}
+function sum(c){return c.reduce(function(s,n,i){return s+n*K[i][1]},0)}
+function drawA(){
+ var e=$('a'),h='';
+ if(!A){e.innerHTML='<p><b>Wer spielt?</b> 2 bis 6 Namen, einer pro Zeile.</p><textarea id="an" placeholder="Anna&#10;Tom"></textarea><button class="main" data-a="start">Spiel starten</button><div class="msg">'+msg+'</div>';return}
+ h='<table><tr><th>Name</th><th>Phase</th><th>Punkte</th></tr>'+A.p.map(function(p){return '<tr><td>'+esc(p.n)+'</td><td><b>'+Math.min(p.ph,10)+'</b><br><small>'+PH[Math.min(p.ph,10)-1]+'</small></td><td><b>'+p.s+'</b></td></tr>'}).join('')+'</table>';
+ if(!A.end){
+  h+='<p><b>Runde '+(A.r+1)+':</b> Wer ist fertig geworden?</p><select id="aw" style="width:100%"><option value="-1">Bitte wählen</option>'+A.p.map(function(p,i){return A.tie&&A.tie.indexOf(i)<0?'':'<option value="'+i+'"'+(draft.w===i?' selected':'')+'>'+esc(p.n)+'</option>'}).join('')+'</select>';
+  if(!A.tie)A.p.forEach(function(p,i){if(i===draft.w)return;var d=draft.p[i];
+   h+='<div class="p"><div class="row"><b>'+esc(p.n)+'</b><label><input type="checkbox" data-ok="'+i+'"'+(d.ok?' checked':'')+'> Phase geschafft</label></div><div class="z">'+K.map(function(k,j){return '<button data-a="add" data-i="'+i+'" data-j="'+j+'" class="'+(d.c[j]?'has':'')+'">'+k[0]+'<br>× '+d.c[j]+'</button>'}).join('')+'</div><div class="row"><small>+'+sum(d.c)+' Punkte</small><button data-a="zero" data-i="'+i+'">Karten löschen</button></div></div>'});
+  h+='<button class="main" data-a="round">Runde werten</button>';
+ }
+ h+='<div class="msg">'+msg+'</div><div class="row"><button data-a="undo"'+(A.h.length?'':' disabled')+'>Runde zurück</button><button data-a="new">Neues Spiel</button></div>';
+ e.innerHTML=h;
+}
+function round(){
+ if(draft.w<0){msg='Wähl erst aus, wer fertig geworden ist.';return}
+ A.h.push(JSON.stringify({p:A.p,r:A.r,tie:A.tie||null,end:A.end||''}));
+ if(A.tie){A.end=A.p[draft.w].n;A.r++}
+ else{
+  A.p.forEach(function(p,i){if(i===draft.w)p.ph++;else{p.s+=sum(draft.p[i].c);if(draft.p[i].ok)p.ph++}});A.r++;
+  var f=A.p.filter(function(p){return p.ph>10});
+  if(f.length){var min=Math.min.apply(null,f.map(function(p){return p.s})),best=f.filter(function(p){return p.s===min});
+   if(best.length===1)A.end=best[0].n;else{A.tie=best.map(function(p){return A.p.indexOf(p)});best.forEach(function(p){p.ph=10})}}
+ }
+ msg=A.end?'🏆 '+esc(A.end)+' gewinnt!':A.tie?'Gleichstand! Stechen in Phase 10: Wer zuerst fertig ist, gewinnt.':'Runde gespeichert.';
+ fresh();
+}
+if($('a'))$('a').onclick=function(ev){
+ var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,i=+b.dataset.i;msg='';
+ if(a==='start'){var n=names($('an').value);if(n.length<2||n.length>6){msg='Bitte 2 bis 6 Namen eintragen.';var t=$('an').value;drawA();$('an').value=t;return}A={p:n.map(function(x){return {n:x,ph:1,s:0}}),r:0,h:[]};fresh()}
+ if(a==='add')draft.p[i].c[+b.dataset.j]++;
+ if(a==='zero')draft.p[i].c=[0,0,0,0];
+ if(a==='round')round();
+ if(a==='undo'){var o=JSON.parse(A.h.pop());A.p=o.p;A.r=o.r;A.tie=o.tie;A.end=o.end;fresh()}
+ if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}A=null}
+ store('arcade-p10',A);keep();drawA();
+};
+if($('a'))$('a').onchange=function(ev){var t=ev.target;if(t.id==='aw'){draft.w=+t.value;drawA()}else if(t.dataset.ok)draft.p[+t.dataset.ok].ok=t.checked;keep()};
+
+var B=load('arcade-block');
+function drawB(m){
+ var e=$('b');
+ if(!B){e.innerHTML='<p><b>Für jedes andere Spiel.</b> Namen eintragen, einer pro Zeile.</p><textarea id="bn" placeholder="Anna&#10;Tom"></textarea><button class="main" data-a="start">Block öffnen</button><div class="msg">'+(m||'')+'</div>';return}
+ var tot=B.n.map(function(_,i){return B.r.reduce(function(s,r){return s+r[i]},0)});
+ var best=(B.low?Math.min:Math.max).apply(null,tot);
+ e.innerHTML='<label><input type="checkbox" id="bl"'+(B.low?' checked':'')+'> Wenige Punkte gewinnen</label><table>'+B.n.map(function(n,i){return '<tr><td>'+(B.r.length&&tot[i]===best?'👑 ':'')+esc(n)+'</td><td><b>'+tot[i]+'</b></td><td><input class="pt" type="number" placeholder="0" aria-label="Punkte für '+esc(n)+'" style="width:90px"></td></tr>'}).join('')+'</table><button class="main" data-a="add">Runde '+(B.r.length+1)+' eintragen</button><div class="row" style="margin-top:8px"><button data-a="undo">Runde zurück</button><button data-a="new">Neuer Block</button></div>';
+}
+if($('b'))$('b').onclick=function(ev){
+ var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a;
+ if(a==='start'){var n=names($('bn').value);if(!n.length){drawB('Bitte mindestens einen Namen eintragen.');return}B={n:n,r:[],low:false}}
+ if(a==='add')B.r.push([].map.call(document.querySelectorAll('.pt'),function(x){return Number(x.value)||0}));
+ if(a==='undo')B.r.pop();
+ if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}B=null}
+ store('arcade-block',B);drawB();
+};
+if($('b'))$('b').onchange=function(ev){if(ev.target.id==='bl'){B.low=ev.target.checked;store('arcade-block',B);drawB()}};
+
+document.querySelectorAll('.deko').forEach(function(d){d.dataset.z.split(',').forEach(function(z,i){var c=document.createElement('i');c.textContent=z;c.style.cssText='left:'+(i%2?84-i:2+i)+'%;top:'+(4+i*16)+'%;color:hsl('+i*60+' 80% 45%);rotate:'+(i%2?12:-12)+'deg;animation-delay:-'+i+'s';d.appendChild(c)})});
+var els=document.querySelectorAll('.r');
+if(window.IntersectionObserver){var io=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.08});els.forEach(function(x){io.observe(x)})}else els.forEach(function(x){x.classList.add('on')});
+var old=load('arcade-p10-runde');
+if($('a')){if(A&&old&&old.p&&old.p.length===A.p.length)draft=old;else fresh();
+drawA()}
+if($('b'))drawB();
