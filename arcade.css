@@ -28,3 +28,8 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td,th{text-align:left;pad
 @media(prefers-reduced-motion:reduce){.r{opacity:1;transform:none;transition:none}.deko i{animation:none}html{scroll-behavior:auto}}
 
 body>.view{display:flex}
+.bg-kniffel{background:linear-gradient(165deg,#0f9d58,#8bd450 55%,#ffe66d)}
+.bg-wizard{background:linear-gradient(165deg,#12063b,#4b1fa8 55%,#c04bd6)}
+.bg-wizard>h2{color:#fff}
+.scroll{overflow-x:auto}.scroll td,.scroll th{white-space:nowrap}.scroll select{padding:6px 4px;width:72px}
+.w2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.w2 select{width:100%}
