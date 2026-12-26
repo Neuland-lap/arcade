@@ -44,7 +44,7 @@ function drawA(){
  h='<div class="stand">'+A.p.map(function(p){var ph=Math.min(p.ph,10);return '<div><b>'+esc(p.n)+'</b><span>Phase '+ph+'</span><small>'+PH[ph-1]+'</small><small>'+p.s+' Punkte</small></div>'}).join('')+'</div>';
  if(!A.end){
   h+='<h3>Runde '+(A.r+1)+' · Wer ist fertig geworden?</h3><div class="kk">'+A.p.map(function(p,i){return A.tie&&A.tie.indexOf(i)<0?'':kachel('win',i,draft.w===i,(draft.w===i?'🏆 ':'')+esc(p.n))}).join('')+'</div>';
-  if(!A.tie&&draft.w>=0){
+  if(!A.tie){
    h+='<h3>Wer hat die Phase geschafft?</h3><div class="kk">'+A.p.map(function(p,i){var ok=draft.p[i].ok;return i===draft.w?'':kachel('ok',i,ok,(ok?'✅ ':'')+esc(p.n),'Phase '+Math.min(p.ph,10))}).join('')+'</div><h3>Welche Karten sind übrig?</h3>';
    A.p.forEach(function(p,i){if(i===draft.w)return;var d=draft.p[i];
     h+='<div class="p"><div class="row"><b>'+esc(p.n)+'</b><b>+'+sum(d.c)+' Punkte</b></div><div class="z">'+K.map(function(k,j){return '<button data-a="add" data-i="'+i+'" data-j="'+j+'" class="'+(d.c[j]?'has':'')+'">'+k[0]+'<br>× '+d.c[j]+'</button>'}).join('')+'</div>'+(sum(d.c)?'<button data-a="zero" data-i="'+i+'" style="margin-top:6px">Karten löschen</button>':'')+'</div>'});
@@ -70,7 +70,7 @@ function round(){
 if($('a'))$('a').onclick=function(ev){
  var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,i=+b.dataset.i;msg='';
  if(a==='start'){var n=names($('an').value);if(n.length<2||n.length>6){msg='Bitte 2 bis 6 Namen eintragen.';var t=$('an').value;drawA();$('an').value=t;return}A={p:n.map(function(x){return {n:x,ph:1,s:0}}),r:0,h:[]};fresh()}
- if(a==='win'){draft.w=i;draft.p[i].ok=false}
+ if(a==='win')draft.w=i;
  if(a==='ok')draft.p[i].ok=!draft.p[i].ok;
  if(a==='add')draft.p[i].c[+b.dataset.j]++;
  if(a==='zero')draft.p[i].c=[0,0,0,0];
