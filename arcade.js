@@ -37,14 +37,18 @@ var A=load('arcade-p10'),draft,msg='';
 function fresh(){draft={w:-1,p:A?A.p.map(function(){return {ok:false,c:[0,0,0,0]}}):[]};keep()}
 function keep(){store('arcade-p10-runde',draft)}
 function sum(c){return c.reduce(function(s,n,i){return s+n*K[i][1]},0)}
+function kachel(a,i,an,oben,unten){return '<button type="button" class="k'+(an?' an':'')+'" data-a="'+a+'" data-i="'+i+'" aria-pressed="'+!!an+'"><b>'+oben+'</b>'+(unten?'<small>'+unten+'</small>':'')+'</button>'}
 function drawA(){
  var e=$('a'),h='';
  if(!A){e.innerHTML='<p><b>Wer spielt?</b> 2 bis 6 Namen, einer pro Zeile.</p><textarea id="an" placeholder="Anna&#10;Tom"></textarea><button class="main" data-a="start">Spiel starten</button><div class="msg">'+msg+'</div>';return}
- h='<table><tr><th>Name</th><th>Phase</th><th>Punkte</th></tr>'+A.p.map(function(p){return '<tr><td>'+esc(p.n)+'</td><td><b>'+Math.min(p.ph,10)+'</b><br><small>'+PH[Math.min(p.ph,10)-1]+'</small></td><td><b>'+p.s+'</b></td></tr>'}).join('')+'</table>';
+ h='<div class="stand">'+A.p.map(function(p){var ph=Math.min(p.ph,10);return '<div><b>'+esc(p.n)+'</b><span>Phase '+ph+'</span><small>'+PH[ph-1]+'</small><small>'+p.s+' Punkte</small></div>'}).join('')+'</div>';
  if(!A.end){
-  h+='<p><b>Runde '+(A.r+1)+':</b> Wer ist fertig geworden?</p><select id="aw" style="width:100%"><option value="-1">Bitte wählen</option>'+A.p.map(function(p,i){return A.tie&&A.tie.indexOf(i)<0?'':'<option value="'+i+'"'+(draft.w===i?' selected':'')+'>'+esc(p.n)+'</option>'}).join('')+'</select>';
-  if(!A.tie)A.p.forEach(function(p,i){if(i===draft.w)return;var d=draft.p[i];
-   h+='<div class="p"><div class="row"><b>'+esc(p.n)+'</b><label><input type="checkbox" data-ok="'+i+'"'+(d.ok?' checked':'')+'> Phase geschafft</label></div><div class="z">'+K.map(function(k,j){return '<button data-a="add" data-i="'+i+'" data-j="'+j+'" class="'+(d.c[j]?'has':'')+'">'+k[0]+'<br>× '+d.c[j]+'</button>'}).join('')+'</div><div class="row"><small>+'+sum(d.c)+' Punkte</small><button data-a="zero" data-i="'+i+'">Karten löschen</button></div></div>'});
+  h+='<h3>Runde '+(A.r+1)+' · Wer ist fertig geworden?</h3><div class="kk">'+A.p.map(function(p,i){return A.tie&&A.tie.indexOf(i)<0?'':kachel('win',i,draft.w===i,(draft.w===i?'🏆 ':'')+esc(p.n))}).join('')+'</div>';
+  if(!A.tie&&draft.w>=0){
+   h+='<h3>Wer hat die Phase geschafft?</h3><div class="kk">'+A.p.map(function(p,i){var ok=draft.p[i].ok;return i===draft.w?'':kachel('ok',i,ok,(ok?'✅ ':'')+esc(p.n),'Phase '+Math.min(p.ph,10))}).join('')+'</div><h3>Welche Karten sind übrig?</h3>';
+   A.p.forEach(function(p,i){if(i===draft.w)return;var d=draft.p[i];
+    h+='<div class="p"><div class="row"><b>'+esc(p.n)+'</b><b>+'+sum(d.c)+' Punkte</b></div><div class="z">'+K.map(function(k,j){return '<button data-a="add" data-i="'+i+'" data-j="'+j+'" class="'+(d.c[j]?'has':'')+'">'+k[0]+'<br>× '+d.c[j]+'</button>'}).join('')+'</div>'+(sum(d.c)?'<button data-a="zero" data-i="'+i+'" style="margin-top:6px">Karten löschen</button>':'')+'</div>'});
+  }
   h+='<button class="main" data-a="round">Runde werten</button>';
  }
  h+='<div class="msg">'+msg+'</div><div class="row"><button data-a="undo"'+(A.h.length?'':' disabled')+'>Runde zurück</button><button data-a="new">Neues Spiel</button></div>';
@@ -66,6 +70,8 @@ function round(){
 if($('a'))$('a').onclick=function(ev){
  var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,i=+b.dataset.i;msg='';
  if(a==='start'){var n=names($('an').value);if(n.length<2||n.length>6){msg='Bitte 2 bis 6 Namen eintragen.';var t=$('an').value;drawA();$('an').value=t;return}A={p:n.map(function(x){return {n:x,ph:1,s:0}}),r:0,h:[]};fresh()}
+ if(a==='win'){draft.w=i;draft.p[i].ok=false}
+ if(a==='ok')draft.p[i].ok=!draft.p[i].ok;
  if(a==='add')draft.p[i].c[+b.dataset.j]++;
  if(a==='zero')draft.p[i].c=[0,0,0,0];
  if(a==='round')round();
@@ -73,8 +79,6 @@ if($('a'))$('a').onclick=function(ev){
  if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}A=null}
  store('arcade-p10',A);keep();drawA();
 };
-if($('a'))$('a').onchange=function(ev){var t=ev.target;if(t.id==='aw'){draft.w=+t.value;drawA()}else if(t.dataset.ok)draft.p[+t.dataset.ok].ok=t.checked;keep()};
-
 var B=load('arcade-block');
 function drawB(m){
  var e=$('b');
