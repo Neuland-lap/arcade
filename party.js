@@ -39,7 +39,7 @@ function duell(){
  text('Spieler 1','Spieler 2');
  function runde(){offen=true;gruen=false;$('s').hidden=true;e.classList.remove('gruen');text('Warten …','Warten …');t=setTimeout(function(){gruen=true;window.ton&&ton('gruen');e.classList.add('gruen');text('JETZT!','JETZT!')},2000+Math.random()*3000)}
  [0,1].forEach(function(i){$('f'+i).onpointerdown=function(){
-  if(!offen)return;offen=false;clearTimeout(t);var w=gruen?i:1-i;p[w]++;if(!gruen&&window.ton)ton('falsch');
+  if(!offen)return;offen=false;clearTimeout(t);var w=gruen?i:1-i;p[w]++;if(window.ton)ton(gruen?'gut':'falsch');
   text(w===0?'Punkt! ✅':(gruen?'Zu langsam':'Zu früh ❌'),w===1?'Punkt! ✅':(gruen?'Zu langsam':'Zu früh ❌'));
   $('s').hidden=false;$('s').textContent=p[w]===5?'Spieler '+(w+1)+' gewinnt! Neu':'Weiter';
   if(p[w]===5){$('s').onclick=duell;feiern('Spieler '+(w+1),2000)}
@@ -54,7 +54,7 @@ function verboten(){
   var ende=Date.now()+60000;
   show('<p id="z" class="msg"></p><div id="k"></div>'+btn('r','✅ Erraten')+btn('x','❌ Tabu gesagt','main rot')+btn('w','Überspringen','main grau'));
   function karte(){var c=K[i%K.length].split(':');$('k').innerHTML='<p class="big">'+c[0]+'</p><p class="tabu">'+c[1].split(',').join('<br>')+'</p>'}
-  function tick(){var r=Math.ceil((ende-Date.now())/1000);if(r>0){$('z').textContent='⏱ '+r+' s · '+n+' Punkte';return}clearInterval(t);window.ton&&ton('ende');show('<p class="big">Zeit um!</p><p class="msg">'+n+' Punkte</p>'+btn('n','Nächste Person'));on('n',verboten)}
+  var alt=0;function tick(){var r=Math.ceil((ende-Date.now())/1000);if(r>0){if(r<=10&&r!==alt){alt=r;window.ton&&ton('tick')}$('z').textContent='⏱ '+r+' s · '+n+' Punkte';return}clearInterval(t);window.ton&&ton('ende');show('<p class="big">Zeit um!</p><p class="msg">'+n+' Punkte</p>'+btn('n','Nächste Person'));on('n',verboten)}
   function weiter(d){n+=d;i++;karte();tick()}
   on('r',function(){weiter(1)});on('x',function(){weiter(-1)});on('w',function(){weiter(0)});
   karte();t=setInterval(tick,250);tick();
