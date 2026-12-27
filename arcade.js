@@ -5,12 +5,13 @@ function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 function store(k,v){try{merke(k,v);localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 // ein gemeinsamer Verlauf für alle Spiele
 function merke(k,v){
- var g={'arcade-p10':'🃏 Phase 10','arcade-kniffel':'🎲 Kniffel','arcade-wizard':'🧙 Wizard','arcade-block':'📝 Punkteblock'}[k];
+ var g={'arcade-p10':'🃏 Phase 10','arcade-kniffel':'🎲 Kniffel','arcade-wizard':'🧙 Wizard','arcade-block':'📝 Punkteblock','arcade-skyjo':'🟦 Skyjo'}[k];
  if(!g||!v)return;
  if(!v.id)v.id=Date.now();
  var done=false,s=[],low=false;
  function add(r,i){return r+i}
- if(k==='arcade-p10'){done=!!v.end;s=v.p.map(function(p){return [p.n,p.s]})}
+ if(k==='arcade-skyjo'){done=!!v.end;low=true;s=v.p.map(function(p){return [p.n,p.s]})}
+  else if(k==='arcade-p10'){done=!!v.end;s=v.p.map(function(p){return [p.n,p.s]})}
  else if(k==='arcade-kniffel'){done=v.v.every(function(x){return Object.keys(x).filter(function(i){return x[i]!==''}).length===13});
   s=v.n.map(function(n,p){var u=0,l=0;for(var i=0;i<13;i++){var w=+v.v[p][i]||0;if(i<6)u+=w;else l+=w}return [n,u+l+(u>=63?35:0)]})}
  else{done=k==='arcade-block'?v.r.length>0:v.r.length===60/v.n.length;low=!!v.low;s=v.n.map(function(n,i){return [n,v.r.reduce(function(r,x){return add(r,x[i])},0)]})}
