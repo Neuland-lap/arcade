@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="arcade.css?v=3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
 <meta name="apple-mobile-web-app-title" content="Arcade">
+<link rel="manifest" href="manifest.json">
 </head><body>
 <div id="home">
 <section id="top"><div class="r"><h1>Neuland<br>Arcade</h1><p>Was wollt ihr?</p><a class="go" style="display:block;font-size:1.4rem;padding:20px 34px" href="party.html">🎉 Party-Spiele</a><a class="go" style="display:block;font-size:1.4rem;padding:20px 34px" href="punkte.html">🧮 Punkte zählen</a><a class="go" style="display:block;font-size:1.4rem;padding:20px 34px" href="vorschlag.html">💡 Spiel vorschlagen</a><a class="go" style="display:block;font-size:1.4rem;padding:20px 34px" href="https://neuland-lap.github.io/neuland/werkzeuge.html?von=arcade">🙋 Wer fängt an?</a><p>Dashboard und Verlauf ↓</p><a href="https://neuland-lap.github.io/neuland/">‹ zurück zu Neuland</a></div></section>
@@ -17,7 +18,14 @@
 var a=document.createElement('p');a.id='offline';a.style.cssText='font-weight:700;margin:8px 0';document.querySelector('#top .r').appendChild(a);
 if(!('serviceWorker' in navigator)||!window.caches){a.textContent='📴 Offline geht in diesem Browser nicht';return}
 var n=0;(function schau(){
- caches.open('arcade-offline-2').then(function(c){return c.keys()}).then(function(k){
-  if(k.length>=21&&navigator.serviceWorker.controller){a.textContent='✅ Offline bereit';return}
+ caches.open('arcade-offline-3').then(function(c){return c.keys()}).then(function(k){
+  if(k.length>=24&&navigator.serviceWorker.controller){a.textContent='✅ Offline bereit';return}
   a.textContent=++n<20?'⏳ Offline wird vorbereitet …':'❌ Offline nicht bereit ('+k.length+' Dateien)';
-  if(n<20)setTimeout(schau,1000)}).catch(function(){a.textContent='❌ Speichern ist hier gesperrt'})})()})()</script></body></html>
+  if(n<20)setTimeout(schau,1000)}).catch(function(){a.textContent='❌ Speichern ist hier gesperrt'})})()})()</script><button type="button" id="info" aria-label="Als App installieren" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:5;width:44px;height:44px;padding:0;border-radius:50%">ℹ️</button>
+<div id="hilfe" role="dialog" aria-label="Als App installieren" hidden style="position:fixed;inset:0;z-index:60;background:rgba(20,8,55,.9);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 24px">
+<div class="card" style="margin:0 auto"><h2>📲 Als App nutzen</h2><p>So hast du die Arcade als Symbol auf dem Handy, auch ohne Netz.</p>
+<h3>iPhone und iPad (Safari)</h3><ol><li>Auf <b>Teilen</b> tippen.</li><li><b>Zum Home-Bildschirm</b> wählen.</li><li>Gibt es „Als Web-App öffnen“, eingeschaltet lassen.</li></ol>
+<h3>Android (Chrome)</h3><ol><li>Oben rechts auf die <b>drei Punkte</b> tippen.</li><li><b>Zum Startbildschirm hinzufügen</b> oder <b>Installieren</b> wählen (heißt je nach Version etwas anders).</li><li>Bestätigen.</li></ol>
+<p>Danach einmal <b>mit Netz</b> über das neue Symbol öffnen und auf „✅ Offline bereit“ warten.</p>
+<button type="button" class="main" id="zu">Alles klar</button></div></div>
+<script>document.getElementById('info').onclick=function(){document.getElementById('hilfe').hidden=false};document.getElementById('zu').onclick=function(){document.getElementById('hilfe').hidden=true}</script></body></html>
