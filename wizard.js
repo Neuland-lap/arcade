@@ -13,7 +13,7 @@ function draw(){
   S.n.forEach(function(n,i){h+='<div class="p"><b>'+esc(n)+'</b><div class="w2">'+[['a','Ansage'],['s','Stiche']].map(function(k){var h='<label>'+k[1]+'<select data-k="'+k[0]+'" data-i="'+i+'"><option value="">–</option>';for(var x=0;x<=r;x++)h+='<option'+(S.d[k[0]][i]===x?' selected':'')+'>'+x+'</option>';return h+'</select></label>'}).join('')+'</div></div>'});
   h+='<button class="main" data-a="round">Runde werten</button>';
  }
- e.innerHTML=h+'<div class="msg">'+msg+'</div><div class="row"><button data-a="undo"'+(S.r.length?'':' disabled')+'>Runde zurück</button><button data-a="new">Neues Spiel</button></div>';
+ e.innerHTML=h+'<div class="msg">'+msg+'</div><div class="row"><button data-a="undo"'+(S.r.length?'':' disabled')+'>Runde zurück</button>'+(S.re&&S.re.length?'<button data-a="redo">↪ Wiederholen</button>':'')+'<button data-a="new">Neues Spiel</button></div>';
 }
 e.onclick=function(ev){
  var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a;msg='';
@@ -22,9 +22,10 @@ e.onclick=function(ev){
   var r=S.r.length+1,sum=0,ok=S.n.every(function(_,i){sum+=S.d.s[i];return S.d.a[i]>=0&&S.d.s[i]>=0});
   if(!ok)msg='Bitte bei allen Ansage und Stiche wählen.';
   else if(sum!==r&&!S.warn){S.warn=1;msg='Die Stiche ergeben '+sum+' statt '+r+'. Prüf kurz, oder tipp nochmal zum Werten.'}
-  else{S.r.push(S.n.map(function(_,i){return pts(S.d.a[i],S.d.s[i])}));S.h.push(S.d);S.d={a:[],s:[]};S.warn=0}
+  else{S.r.push(S.n.map(function(_,i){return pts(S.d.a[i],S.d.s[i])}));S.h.push(S.d);S.d={a:[],s:[]};S.warn=0;S.re=[]}
  }
- if(a==='undo'){S.r.pop();S.d=S.h.pop()}
+ if(a==='undo'){var alt={r:S.r.pop(),d:S.d};S.d=S.h.pop();alt.h=S.d;(S.re=S.re||[]).push(alt)}
+  if(a==='redo'){var x=S.re.pop();S.h.push(x.h);S.r.push(x.r);S.d=x.d;['a','s'].forEach(function(k){S.d[k]=S.d[k].map(function(v){return v===null?undefined:v})})}
  if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}S=null}
  save();draw();
 };

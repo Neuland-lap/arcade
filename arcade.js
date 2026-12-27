@@ -52,12 +52,14 @@ function drawA(){
   }
   h+='<button class="main" data-a="round">Runde werten</button>';
  }
- h+='<div class="msg">'+msg+'</div><div class="row"><button data-a="undo"'+(A.h.length?'':' disabled')+'>Runde zurück</button><button data-a="new">Neues Spiel</button></div>';
+ h+='<div class="msg">'+msg+'</div><div class="row"><button data-a="undo"'+(A.h.length?'':' disabled')+'>Runde zurück</button>'+(A.re&&A.re.length?'<button data-a="redo">↪ Wiederholen</button>':'')+'<button data-a="new">Neues Spiel</button></div>';
  e.innerHTML=h;
 }
+function stand(){return JSON.stringify({p:A.p,r:A.r,tie:A.tie||null,end:A.end||''})}
+function setze(t){var o=JSON.parse(t);A.p=o.p;A.r=o.r;A.tie=o.tie;A.end=o.end;fresh()}
 function round(){
  if(draft.w<0){msg='Wähl erst aus, wer fertig geworden ist.';return}
- A.h.push(JSON.stringify({p:A.p,r:A.r,tie:A.tie||null,end:A.end||''}));
+ A.h.push(stand());A.re=[];
  if(A.tie){A.end=A.p[draft.w].n;A.r++}
  else{
   A.p.forEach(function(p,i){if(i===draft.w)p.ph++;else{p.s+=sum(draft.p[i].c);if(draft.p[i].ok)p.ph++}});A.r++;
@@ -76,7 +78,8 @@ if($('a'))$('a').onclick=function(ev){
  if(a==='add')draft.p[i].c[+b.dataset.j]++;
  if(a==='zero')draft.p[i].c=[0,0,0,0];
  if(a==='round')round();
- if(a==='undo'){var o=JSON.parse(A.h.pop());A.p=o.p;A.r=o.r;A.tie=o.tie;A.end=o.end;fresh()}
+ if(a==='undo'){(A.re=A.re||[]).push(stand());setze(A.h.pop())}
+ if(a==='redo'){A.h.push(stand());setze(A.re.pop())}
  if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}A=null}
  store('arcade-p10',A);keep();drawA();
 };
@@ -86,13 +89,15 @@ function drawB(m){
  if(!B){e.innerHTML='<p><b>Für jedes andere Spiel.</b> Namen eintragen, einer pro Zeile.</p><textarea id="bn" placeholder="Anna&#10;Tom"></textarea><button class="main" data-a="start">Block öffnen</button><div class="msg">'+(m||'')+'</div>';return}
  var tot=B.n.map(function(_,i){return B.r.reduce(function(s,r){return s+r[i]},0)});
  var best=(B.low?Math.min:Math.max).apply(null,tot);
- e.innerHTML='<label><input type="checkbox" id="bl"'+(B.low?' checked':'')+'> Wenige Punkte gewinnen</label><table>'+B.n.map(function(n,i){return '<tr><td>'+(B.r.length&&tot[i]===best?'👑 ':'')+esc(n)+'</td><td><b>'+tot[i]+'</b></td><td><input class="pt" type="number" placeholder="0" aria-label="Punkte für '+esc(n)+'" style="width:90px"></td></tr>'}).join('')+'</table><button class="main" data-a="add">Runde '+(B.r.length+1)+' eintragen</button><div class="row" style="margin-top:8px"><button data-a="undo">Runde zurück</button><button data-a="new">Neuer Block</button></div>';
+ e.innerHTML='<label><input type="checkbox" id="bl"'+(B.low?' checked':'')+'> Wenige Punkte gewinnen</label><table>'+B.n.map(function(n,i){return '<tr><td>'+(B.r.length&&tot[i]===best?'👑 ':'')+esc(n)+'</td><td><b>'+tot[i]+'</b></td><td><input class="pt" type="number" placeholder="0" aria-label="Punkte für '+esc(n)+'" style="width:90px"></td></tr>'}).join('')+'</table><button class="main" data-a="add">Runde '+(B.r.length+1)+' eintragen</button><div class="row" style="margin-top:8px"><button data-a="undo">Runde zurück</button>'+(B.re&&B.re.length?'<button data-a="redo">↪ Wiederholen</button>':'')+'<button data-a="new">Neuer Block</button></div>';
 }
 if($('b'))$('b').onclick=function(ev){
  var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a;
  if(a==='start'){var n=names($('bn').value);if(!n.length){drawB('Bitte mindestens einen Namen eintragen.');return}B={n:n,r:[],low:false}}
+ if(a==='add')B.re=[];
  if(a==='add')B.r.push([].map.call(document.querySelectorAll('.pt'),function(x){return Number(x.value)||0}));
- if(a==='undo')B.r.pop();
+ if(a==='undo'&&B.r.length)(B.re=B.re||[]).push(B.r.pop());
+ if(a==='redo')B.r.push(B.re.pop());
  if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}B=null}
  store('arcade-block',B);drawB();
 };

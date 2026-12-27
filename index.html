@@ -13,4 +13,11 @@
 </div>
 <footer>Privates Fanprojekt, nicht von den Spieleherstellern. Alles bleibt in deinem Browser.<br>
 <a href="https://neuland-lap.github.io/neuland/impressum.html">Impressum</a> · <a href="https://neuland-lap.github.io/neuland/datenschutz.html">Datenschutz</a></footer>
-<script src="arcade.js?v=10"></script><script src="wach.js?v=1"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script></body></html>
+<script src="arcade.js?v=11"></script><script src="wach.js?v=1"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script><script>(function(){
+var a=document.createElement('p');a.id='offline';a.style.cssText='font-weight:700;margin:8px 0';document.querySelector('#top .r').appendChild(a);
+if(!('serviceWorker' in navigator)||!window.caches){a.textContent='📴 Offline geht in diesem Browser nicht';return}
+var n=0;(function schau(){
+ caches.open('arcade-offline-2').then(function(c){return c.keys()}).then(function(k){
+  if(k.length>=21&&navigator.serviceWorker.controller){a.textContent='✅ Offline bereit';return}
+  a.textContent=++n<20?'⏳ Offline wird vorbereitet …':'❌ Offline nicht bereit ('+k.length+' Dateien)';
+  if(n<20)setTimeout(schau,1000)}).catch(function(){a.textContent='❌ Speichern ist hier gesperrt'})})()})()</script></body></html>

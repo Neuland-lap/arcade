@@ -10,7 +10,7 @@ function draw(){
   S.p.map(function(p,i){return '<div class="ein"><b>'+esc(p.n)+'</b><button type="button" data-a="vz" data-i="'+i+'" aria-label="Plus oder Minus">±</button><input inputmode="numeric" data-i="'+i+'" value="'+esc(werte[i]||'')+'" aria-label="Punkte '+esc(p.n)+'"></div>'}).join('')+
   '<button class="main" data-a="round">Runde werten</button>';
  }else h+='<p class="msg">🏆 '+esc(S.end)+' gewinnt!</p>';
- h+='<div class="msg">'+msg+'</div><div class="row"><button data-a="undo"'+(S.h.length?'':' disabled')+'>Runde zurück</button><button data-a="new">Neues Spiel</button></div>';
+ h+='<div class="msg">'+msg+'</div><div class="row"><button data-a="undo"'+(S.h.length?'':' disabled')+'>Runde zurück</button>'+(S.re&&S.re.length?'<button data-a="redo">↪ Wiederholen</button>':'')+'<button data-a="new">Neues Spiel</button></div>';
  e.innerHTML=h;
 }
 function werten(){
@@ -18,7 +18,7 @@ function werten(){
  if(wer<0){msg='Tipp an, wer die Runde beendet hat.';return}
  if(v.indexOf(null)>=0){msg='Trag bei allen eine Zahl ein.';return}
  var doppelt=v[wer]>0&&v.some(function(x,i){return i!==wer&&x<=v[wer]});
- S.h.push({s:S.p.map(function(p){return p.s})});
+ S.h.push({s:S.p.map(function(p){return p.s})});S.re=[];
  if(doppelt)v[wer]*=2;
  S.p.forEach(function(p,i){p.s+=v[i]});
  msg=doppelt?esc(S.p[wer].n)+' wird verdoppelt: '+v[wer]+' Punkte.':'';
@@ -32,9 +32,10 @@ e.addEventListener('click',function(ev){
  if(a==='wer'){wer=i;draw()}
  if(a==='vz'){var t=String(werte[i]||'');werte[i]=t.charAt(0)==='-'?t.slice(1):'-'+t;draw()}
  if(a==='round'){msg='';werten();draw()}
- if(a==='undo'){var alt=S.h.pop();S.p.forEach(function(p,k){p.s=alt.s[k]});
+ if(a==='undo'){(S.re=S.re||[]).push({s:S.p.map(function(p){return p.s}),end:S.end});var alt=S.h.pop();S.p.forEach(function(p,k){p.s=alt.s[k]});
   if(S.end){var l=load('arcade-verlauf')||[];try{localStorage.setItem('arcade-verlauf',JSON.stringify(l.filter(function(x){return x.id!==S.id})))}catch(x){}S.end=''}
   msg='';store('arcade-skyjo',S);draw()}
+ if(a==='redo'){var x=S.re.pop();S.h.push({s:S.p.map(function(p){return p.s})});S.p.forEach(function(p,k){p.s=x.s[k]});S.end=x.end;msg='';store('arcade-skyjo',S);draw()}
  if(a==='new'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich neu?';return}S=null;wer=-1;werte=[];msg='';try{localStorage.removeItem('arcade-skyjo')}catch(x){}draw()}
 });
 draw();
