@@ -22,7 +22,7 @@ function gelesen(){merken();stand=letzte;zeige()}
 glocke.onclick=function(){
  var b=document.createElement('div');b.id='news';b.setAttribute('role','dialog');b.setAttribute('aria-label','Was ist neu');
  b.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(20,8,55,.92);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 24px';
- b.innerHTML='<div class="card" style="margin:0 auto"><h2>🔔 Was ist neu</h2>'+liste(stand,true)+'<button type="button" class="main">Schließen</button></div>';
+ b.innerHTML='<div class="card" style="margin:0 auto"><h2>🔔 Was ist neu</h2>'+(liste(stand)||'<p>Du bist auf dem neuesten Stand. 🎉</p>')+'<button type="button" class="main">Schließen</button></div>';
  document.body.appendChild(b);b.querySelector('button').onclick=function(){b.remove()};b.addEventListener('click',function(e){if(e.target.closest('.probier'))b.remove()});gelesen();
 };
 zeige();
