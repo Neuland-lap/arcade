@@ -1,9 +1,9 @@
 // „Neu in der Arcade“: zeigt alles, was man noch nicht gesehen hat
 (function(){
 var NEU=[
- [1,'Spiele',[['⚡ Reaktionsduell: Siegeranimation bleibt 2 Sekunden stehen','party.html?g=duell'],['❓ „So geht’s“ bei jedem Spiel','kniffel.html'],['🃏 Phase 10 mit Kacheln','phase10.html']]],
- [2,'Mehr Komfort',[['🟦 Skyjo-Punkteblock','skyjo.html'],['🔊 Töne, abschaltbar','party.html?g=bombe'],'📴 Offline spielen','💡 Bildschirm bleibt an',['↪ Runde wiederholen','block.html'],['🙋 Wer fängt an?','https://neuland-lap.github.io/neuland/werkzeuge.html?von=arcade'],'ℹ️ Anleitung für den Home-Bildschirm']],
- [3,'Sichern und neues Symbol',[['💾 Sicherung für Spielstände und Bestenliste','#sich'],'🎮 Neues App-Symbol','🆕 Diese Übersicht']]
+ [1,'Spiele',[['⚡ Reaktionsduell: Siegeranimation bleibt 2 Sekunden stehen','party.html?g=duell&probier=duell'],['❓ „So geht’s“ bei jedem Spiel','kniffel.html?probier=regeln'],['🃏 Phase 10 mit Kacheln','phase10.html?probier=phase10']]],
+ [2,'Mehr Komfort',[['🟦 Skyjo-Punkteblock','skyjo.html?probier=skyjo'],['🔊 Töne, abschaltbar','party.html?g=bombe&probier=bombe'],'📴 Offline spielen','💡 Bildschirm bleibt an',['↪ Runde wiederholen','block.html?probier=redo'],['🙋 Wer fängt an?','https://neuland-lap.github.io/neuland/werkzeuge.html?von=arcade&probier=dran'],'ℹ️ Anleitung für den Home-Bildschirm']],
+ [3,'Sichern und neues Symbol',[['💾 Sicherung für Spielstände und Bestenliste','index.html?probier=sich'],'🎮 Neues App-Symbol','🆕 Diese Übersicht']]
 ];
 function punktli(x){var t=typeof x==='string'?x:x[0];return '<li>'+t+(typeof x==='string'?'':' <a class="probier" href="'+x[1]+'" style="display:inline-block;margin:4px 0;padding:6px 12px;border-radius:999px;background:#1d6b4f;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Ausprobieren ›</a>')+'</li>'}
 var KEY='arcade-gesehen',letzte=NEU[NEU.length-1][0],gesehen=0,hatDaten=false;
