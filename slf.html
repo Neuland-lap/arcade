@@ -3,7 +3,7 @@
 <script src="einstellungen.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Stadt Land Fluss</title>
 <link rel="stylesheet" href="arcade.css">
-<style>#s button[aria-pressed=true]{background:#1d1640;border-color:#1d1640;color:#fff}#s textarea,#s input,#s select{font:inherit;width:100%;box-sizing:border-box}#bst{font-size:6rem;font-weight:800;text-align:center;margin:0}.rein{animation:rein .35s ease-out}.zeile{display:flex;align-items:center;gap:6px;margin:8px 0;animation-fill-mode:backwards}.zeile span{flex:1;font-weight:700;overflow-wrap:anywhere}#s .zeile button{padding:8px 10px;margin:0;flex:none}#s .zeile button[aria-pressed=true]{background:#fff;border-color:#1d1640;border-width:4px}@keyframes rein{from{opacity:0;transform:scale(.6)}}</style></head>
+<style>#s button[aria-pressed=true]{background:#1d1640;border-color:#1d1640;color:#fff}#s textarea,#s input,#s select{font:inherit;width:100%;box-sizing:border-box}#bst{font-size:6rem;font-weight:800;text-align:center;margin:0}.rein{animation:rein .35s ease-out}.zeile{display:flex;align-items:center;gap:6px;margin:8px 0;animation-fill-mode:backwards}.zeile span{flex:1;font-weight:700;overflow-wrap:anywhere}#s .zeile button{padding:8px 10px;margin:0;flex:none}#s .zeile button[aria-pressed=true]{background:#fff;border-color:#1d1640;border-width:4px}.platz{font-size:1.3rem;font-weight:800;padding:10px;border-radius:14px;background:#eeeafc}.platz.sieger{font-size:1.8rem;background:#ffe27a}.hoch{animation:hoch .7s cubic-bezier(.2,1.8,.4,1)}.hoch.sieger{animation:hoch 1s cubic-bezier(.2,2,.4,1),puls .6s 1s 3}@keyframes hoch{from{opacity:0;transform:translateY(40px) scale(.5)}}@keyframes puls{50%{transform:scale(1.08)}}.konfetti{position:fixed;top:-40px;font-size:1.4rem;font-style:normal;pointer-events:none;z-index:60;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}@keyframes rein{from{opacity:0;transform:scale(.6)}}</style></head>
 <body><section class="view bg-block"><a class="go back" id="zurueck" href="./">‹ Arcade</a><h2>🌍 Stadt Land Fluss</h2><div class="card" id="s"></div></section>
 <script src="arcade.js?v=11"></script>
 <script>
@@ -51,7 +51,18 @@ function aufdecken(){var k=0,urteil={};
 function punkte(){leer();var neu={};L.forEach(function(n){neu[n]=0});el('p','Punkte: 5 doppelt, 10 einmalig, 20 als Einzige.');
  L.forEach(function(n){var h=el('p'),d=el('div');var z=function(){h.textContent=n+': '+neu[n]};z();[5,10,20,-5].forEach(function(w){knopf((w>0?'+':'')+w,function(){neu[n]=Math.max(0,neu[n]+w);z()},d)})});
  knopf('Ergebnis',function(){L.forEach(function(n){stand[n]+=neu[n]});ende()}).className='go'}
-function ende(){leer();el('h3','🏆 Stand');L.slice().sort(function(a,b){return stand[b]-stand[a]}).forEach(function(n){el('p',n+': '+stand[n])});knopf('Nächste Runde',runde).className='go';knopf('Neues Spiel',start)}
+function ende(){leer();el('h3','🥁 Und gewonnen hat …');
+ var r=L.slice().sort(function(a,b){return stand[b]-stand[a]}),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var platz=r.map(function(n){return r.findIndex(function(m){return stand[m]===stand[n]})}),box=el('div'),zeilen=r.map(function(n,i){var z=el('p',null,box);z.className='platz'+(platz[i]===0?' sieger':'');z.style.visibility='hidden';return z});
+ var knoepfe=el('div');knoepfe.hidden=true;knopf('Nächste Runde',runde,knoepfe).className='go';knopf('Neues Spiel',start,knoepfe);
+ var i=r.length-1,lauf=box;
+ function da(){return lauf.isConnected}
+ function naechster(){if(!da())return;var n=r[i],z=zeilen[i],p=platz[i],t0=Date.now();z.style.visibility='';if(!still)z.className+=' hoch';
+  (function zaehl(){if(!da())return;var a=still?1:Math.min(1,(Date.now()-t0)/900);z.textContent=(['👑','🥈','🥉'][p]||(p+1)+'.')+' '+n+': '+Math.round(stand[n]*a);if(a<1)requestAnimationFrame(zaehl)})();
+  if(i--)setTimeout(naechster,still?0:platz[i]===0?1800:1200);else setTimeout(jubel,still?0:1000)}
+ function jubel(){if(!da())return;knoepfe.hidden=false;window.ton&&ton('gruen');if(still)return;
+  for(var k=0;k<90;k++){var c=el('i',['🎉','⭐','🎊','✨','🟡','🟣'][k%6]);c.className='konfetti';c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*2+'s';c.style.animationDuration=2.5+Math.random()*2+'s';setTimeout(function(x){x.remove()},7000,c)}}
+ setTimeout(naechster,still?0:1200)}
 start();
 })();
 </script><script src="regeln.js?v=3"></script><script src="ton.js?v=2"></script><script src="wach.js?v=1"></script></body></html>
