@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<script src="einstellungen.js?v=2"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Stadt Land Fluss</title>
+<link rel="stylesheet" href="arcade.css">
+<style>#top{justify-content:flex-start}.box{background:#fff;color:#1d1640;border-radius:24px;padding:18px;width:min(440px,100%);box-sizing:border-box;text-align:left}.box button,.box input{font:inherit;border:2px solid #d9d3f0;border-radius:12px;padding:9px 12px;margin:3px;background:#fff;color:#1d1640}.box input{width:100%;margin:3px 0}.box button[aria-pressed=true],.box .los{background:#1d1640;color:#fff}#buchstabe{font-size:6rem;font-weight:800;text-align:center}</style></head>
+<body><section id="top"><a id="zurueck" href="./">‹ Arcade</a>
+<h1>🌍 Stadt Land Fluss</h1>
+<div class="box" id="start"><b>Thema</b><div id="themen"></div><p id="kat"></p>
+<b>Wer spielt?</b><input id="namen" placeholder="Namen mit Komma, z. B. Ben, Alex">
+<b>Zeit</b><div id="zeiten"></div><button class="los" id="los">Los geht’s</button></div>
+<div class="box" id="runde" hidden><div id="buchstabe" aria-live="polite"></div><p id="uhr" style="text-align:center"></p><ul id="liste"></ul><p>Schreibt auf Papier. Wer zuerst fertig ist, ruft Stopp.</p><button class="los" id="stopp">✋ Stopp</button></div>
+<div class="box" id="punkte" hidden><b>Punkte dieser Runde</b><p>Pro Wort: 5 doppelt, 10 einmalig, 20 als Einzige mit einem Wort.</p><div id="tafel"></div><button class="los" id="weiter">Nächste Runde</button><button id="neu">Neues Spiel</button></div>
+</section>
+<script>
+var TH={'Klassisch':['Stadt','Land','Fluss','Name','Tier','Beruf'],'Essen':['Obst oder Gemüse','Getränk','Süßigkeit','Gericht','Gewürz'],'Schule':['Schulfach','Ding im Ranzen','Ausrede','Pausensnack','Wort aus dem Unterricht'],'Minecraft':['Block','Mob','Item','Biom','Baumaterial'],'Freizeit':['Film oder Serie','Sportart','Hobby','Lied','Urlaubsziel']};
+var $=function(i){return document.getElementById(i)},thema='Klassisch',zeit=0,kat,frei=[],stand={},spieler=[],takt;
+function wahl(box,werte,text,start,f){werte.forEach(function(w){var b=document.createElement('button');b.textContent=text(w);b.setAttribute('aria-pressed',w===start);b.onclick=function(){[].forEach.call(box.children,function(x){x.setAttribute('aria-pressed',x===b)});f(w)};box.appendChild(b)})}
+function misch(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
+function zeig(t){$('kat').textContent=t==='Zufall'?'Bunt gemischt aus allen Themen.':TH[t].join(' · ')}
+wahl($('themen'),Object.keys(TH).concat('Zufall'),function(t){return t==='Zufall'?'🎲 Zufall':t},thema,function(t){thema=t;zeig(t)});zeig(thema);
+wahl($('zeiten'),[0,60,90,120],function(z){return z?z+' s':'ohne'},0,function(z){zeit=z});
+function seite(id){['start','runde','punkte'].forEach(function(x){$(x).hidden=x!==id});scrollTo(0,0)}
+function runde(){
+ if(!frei.length)frei=misch('ABCDEFGHIJKLMNOPRSTUVWZ'.split(''));
+ $('buchstabe').textContent=frei.pop();
+ kat=thema==='Zufall'?misch([].concat.apply([],Object.values(TH))).slice(0,6):TH[thema];
+ $('liste').textContent='';kat.forEach(function(k){var l=document.createElement('li');l.textContent=k;$('liste').appendChild(l)});
+ var ende=Date.now()+zeit*1000;clearInterval(takt);$('uhr').textContent='';
+ if(zeit){var t=function(){var r=Math.max(0,Math.ceil((ende-Date.now())/1000));$('uhr').textContent='⏱️ '+r+' s';if(!r)stopp()};takt=setInterval(t,250);t()}
+ seite('runde')}
+function tafel(){$('tafel').textContent='';spieler.forEach(function(n){var p=document.createElement('p'),s=document.createElement('b');s.textContent=n+': '+stand[n];p.appendChild(s);p.appendChild(document.createElement('br'));
+ [5,10,20,-5].forEach(function(w){var b=document.createElement('button');b.textContent=(w>0?'+':'')+w;b.onclick=function(){stand[n]=Math.max(0,stand[n]+w);tafel()};p.appendChild(b)});$('tafel').appendChild(p)})}
+function stopp(){clearInterval(takt);tafel();seite('punkte')}
+$('los').onclick=function(){spieler=$('namen').value.split(',').map(function(x){return x.trim()}).filter(Boolean);if(!spieler.length)spieler=['Team'];spieler=spieler.filter(function(n,i){return spieler.indexOf(n)===i});stand={};spieler.forEach(function(n){stand[n]=0});frei=[];runde()};
+$('stopp').onclick=stopp;$('weiter').onclick=runde;$('neu').onclick=function(){seite('start')};
+</script><script src="wach.js?v=1"></script></body></html>
