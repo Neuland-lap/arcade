@@ -52,7 +52,7 @@
   l.appendChild(zahn);h.appendChild(l);h.classList.add('e-mitleiste');
   if(!neuland){var q=document.querySelector('section'),c=q&&getComputedStyle(q);
    if(q&&c.backgroundImage!=='none'&&q.getBoundingClientRect().top+window.scrollY<60){var o=c.paddingTop,u='(52px + env(safe-area-inset-top,0px))';q.style.marginTop='calc(-1 * '+u+')';q.style.paddingTop='calc('+o+' + '+u+')'}}
-  if(!neuland){var f=function(){l.style.background=window.scrollY>8?'#2b1a6b':'transparent'};window.addEventListener('scroll',f,{passive:true});f()}
+  if(!neuland){var f=function(){var u=window.scrollY>8,b=u?'blur(16px) saturate(1.6)':'';l.style.background=u?'rgba(30,14,80,.35)':'transparent';l.style.backdropFilter=b;l.style.webkitBackdropFilter=b;l.style.textShadow=u?'0 1px 4px rgba(0,0,0,.6)':''};window.addEventListener('scroll',f,{passive:true});f()}
  }
  function start(){
   anwenden();
