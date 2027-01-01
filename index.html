@@ -20,7 +20,7 @@
 var a=document.createElement('p');a.id='offline';a.style.cssText='font-weight:700;margin:8px 0';document.querySelector('#top .r').appendChild(a);
 if(!('serviceWorker' in navigator)||!window.caches){a.textContent='📴 Offline geht in diesem Browser nicht';return}
 var n=0;(function schau(){
- caches.open('arcade-offline-4').then(function(c){return c.keys()}).then(function(k){
+ caches.keys().then(function(n){var m=n.filter(function(x){return x.indexOf('arcade-offline-')===0}).sort(function(x,y){return y.split('-')[2]-x.split('-')[2]})[0];return caches.open(m||'arcade-offline-7')}).then(function(c){return c.keys()}).then(function(k){
   if(k.length>=26&&navigator.serviceWorker.controller){a.textContent='✅ Offline bereit';return}
   a.textContent=++n<20?'⏳ Offline wird vorbereitet …':'❌ Offline nicht bereit ('+k.length+' Dateien)';
   if(n<20)setTimeout(schau,1000)}).catch(function(){a.textContent='❌ Speichern ist hier gesperrt'})})()})()</script><button type="button" id="info" aria-label="Als App installieren" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:5;width:44px;height:44px;padding:0;border-radius:50%">ℹ️</button>
