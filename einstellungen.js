@@ -50,6 +50,7 @@
   [].forEach.call(document.querySelectorAll('button'),function(x){var c=getComputedStyle(x),r=x.getBoundingClientRect();
    if(x.id!=='themesw'&&r.width&&r.top<60&&(c.position==='fixed'||c.position==='absolute'))l.appendChild(x)});
   l.appendChild(zahn);h.appendChild(l);h.classList.add('e-mitleiste');
+  var z=!neuland&&document.getElementById('zurueck');if(z){z.style.cssText='position:static;transform:none;align-self:center;height:auto;line-height:1.2;margin:0 auto 0 0;padding:8px 2px;width:auto;min-height:0;background:none;border:0;box-shadow:none;color:#fff;font:inherit;text-decoration:none';l.replaceChild(z,t)}
   if(!neuland){var q=document.querySelector('section'),c=q&&getComputedStyle(q);
    if(q&&c.backgroundImage!=='none'&&q.getBoundingClientRect().top+window.scrollY<60){var o=c.paddingTop,u='(52px + env(safe-area-inset-top,0px))';q.style.marginTop='calc(-1 * '+u+')';q.style.paddingTop='calc('+o+' + '+u+')'}}
   if(!neuland){var f=function(){
