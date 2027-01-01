@@ -10,7 +10,8 @@ impostor:['Ab 3 Personen',['Das Handy geht rum. Alle sehen dasselbe Wort, nur de
 bombe:['Ab 2 Personen',['Nenn etwas zur Kategorie und gib das Handy weiter.','Die Bombe knallt nach 15 bis 45 Sekunden.','Wer das Handy beim Knall hat, verliert.']],
 duell:['2 Personen, ein Handy',['Legt das Handy zwischen euch.','Wird es grün, tippt so schnell wie möglich auf dein Feld.','Wer zu früh tippt, schenkt dem anderen den Punkt.','Wer zuerst 5 Punkte hat, gewinnt.']],
 verboten:['Ab 2 Personen',['Eine Person erklärt den großen Begriff, die anderen raten.','Die 4 Wörter darunter sind tabu.','Erraten gibt +1, Tabu gesagt gibt -1. Du hast 60 Sekunden.']],
-eher:['Ab 2 Personen',['Lest die Frage vor.','Auf drei zeigen alle auf eine Person.','Tippt den Namen mit den meisten Fingern an. Die Statistik zählt mit.']]
+eher:['Ab 2 Personen',['Lest die Frage vor.','Auf drei zeigen alle auf eine Person.','Tippt den Namen mit den meisten Fingern an. Die Statistik zählt mit.']],
+slf:['1 bis 8 Personen',['Wählt Themen, Anzahl der Kategorien und die Zeit.','Ein Buchstabe wird gelost. Zu jeder Kategorie braucht ihr ein Wort damit.','Nur Punkte: Ihr schreibt auf Papier und tippt nur die Punkte ein.','Wörter + Punkte: Das Handy geht reihum, jeder tippt verdeckt. Ohne Zeitwahl gilt die Zeit der ersten Person für alle.','5 Punkte für doppelte Wörter, 10 für einmalige, 20 wenn nur du eins hast.']]
 };
 var seite=location.pathname.split('/').pop().replace('.html',''),k=seite==='party'?new URLSearchParams(location.search).get('g'):seite,r=R[k];
 var h=document.querySelector('.view h2');

@@ -6,7 +6,7 @@ function show(h){e.innerHTML=h}
 function btn(id,text,cls){return '<button id="'+id+'" class="'+(cls||'main')+'">'+text+'</button>'}
 function on(id,f){$(id).onclick=function(ev){ev.stopPropagation();f()}}
 var T={impostor:'🕵️ Impostor',bombe:'💣 Wortbombe',duell:'⚡ Reaktionsduell',verboten:'🙊 Verbotene Wörter',eher:'🤔 Wer würde eher?'};
-if(!T[g]){$('titel').textContent='🎉 Party';show(Object.keys(T).map(function(k){return '<a class="go tile" href="party.html?g='+k+'">'+T[k]+'</a>'}).join(''));return}
+if(!T[g]){$('titel').textContent='🎉 Party';show(Object.keys(T).map(function(k){return '<a class="go tile" href="party.html?g='+k+'">'+T[k]+'</a>'}).join('')+'<a class="go tile" href="slf.html">🌍 Stadt Land Fluss</a>');return}
 $('titel').textContent=T[g];$('zurueck').href='party.html';$('zurueck').textContent='‹ Party';
 
 var W={Schule:'Tafel,Hausaufgabe,Pausenhof,Zeugnis,Turnhalle,Klassenfahrt,Lineal,Vertretung',Tiere:'Pinguin,Giraffe,Hai,Igel,Elefant,Eule,Känguru,Delfin',Essen:'Pizza,Döner,Pfannkuchen,Sushi,Popcorn,Spaghetti,Eis,Brezel',Orte:'Freibad,Kino,Flughafen,Zoo,Bäckerei,Bahnhof,Zeltplatz,Bibliothek'};

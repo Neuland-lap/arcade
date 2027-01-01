@@ -3,35 +3,52 @@
 <script src="einstellungen.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Stadt Land Fluss</title>
 <link rel="stylesheet" href="arcade.css">
-<style>#top{justify-content:flex-start}.box{background:#fff;color:#1d1640;border-radius:24px;padding:18px;width:min(440px,100%);box-sizing:border-box;text-align:left}.box button,.box input{font:inherit;border:2px solid #d9d3f0;border-radius:12px;padding:9px 12px;margin:3px;background:#fff;color:#1d1640}.box input{width:100%;margin:3px 0}.box button[aria-pressed=true],.box .los{background:#1d1640;color:#fff}#buchstabe{font-size:6rem;font-weight:800;text-align:center}</style></head>
-<body><section id="top"><a id="zurueck" href="./">‹ Arcade</a>
-<h1>🌍 Stadt Land Fluss</h1>
-<div class="box" id="start"><b>Thema</b><div id="themen"></div><p id="kat"></p>
-<b>Wer spielt?</b><input id="namen" placeholder="Namen mit Komma, z. B. Ben, Alex">
-<b>Zeit</b><div id="zeiten"></div><button class="los" id="los">Los geht’s</button></div>
-<div class="box" id="runde" hidden><div id="buchstabe" aria-live="polite"></div><p id="uhr" style="text-align:center"></p><ul id="liste"></ul><p>Schreibt auf Papier. Wer zuerst fertig ist, ruft Stopp.</p><button class="los" id="stopp">✋ Stopp</button></div>
-<div class="box" id="punkte" hidden><b>Punkte dieser Runde</b><p>Pro Wort: 5 doppelt, 10 einmalig, 20 als Einzige mit einem Wort.</p><div id="tafel"></div><button class="los" id="weiter">Nächste Runde</button><button id="neu">Neues Spiel</button></div>
-</section>
+<style>#s button[aria-pressed=true]{background:#1d1640;border-color:#1d1640;color:#fff}#s textarea,#s input,#s select{font:inherit;width:100%;box-sizing:border-box}#bst{font-size:6rem;font-weight:800;text-align:center;margin:0}.rein{animation:rein .35s ease-out}@keyframes rein{from{opacity:0;transform:scale(.6)}}</style></head>
+<body><section class="view bg-block"><a class="go back" id="zurueck" href="./">‹ Arcade</a><h2>🌍 Stadt Land Fluss</h2><div class="card" id="s"></div></section>
+<script src="arcade.js?v=11"></script>
 <script>
-var TH={'Klassisch':['Stadt','Land','Fluss','Name','Tier','Beruf'],'Essen':['Obst oder Gemüse','Getränk','Süßigkeit','Gericht','Gewürz'],'Schule':['Schulfach','Ding im Ranzen','Ausrede','Pausensnack','Wort aus dem Unterricht'],'Minecraft':['Block','Mob','Item','Biom','Baumaterial'],'Freizeit':['Film oder Serie','Sportart','Hobby','Lied','Urlaubsziel']};
-var $=function(i){return document.getElementById(i)},thema='Klassisch',zeit=0,kat,frei=[],stand={},spieler=[],takt;
-function wahl(box,werte,text,start,f){werte.forEach(function(w){var b=document.createElement('button');b.textContent=text(w);b.setAttribute('aria-pressed',w===start);b.onclick=function(){[].forEach.call(box.children,function(x){x.setAttribute('aria-pressed',x===b)});f(w)};box.appendChild(b)})}
+(function(){
+var TH={'Klassisch':['Stadt','Land','Fluss','Name','Tier','Beruf'],'Essen':['Obst oder Gemüse','Getränk','Süßigkeit','Gericht','Gewürz'],'Schule':['Schulfach','Ding im Ranzen','Ausrede','Pausensnack','Lehrerspruch'],'Minecraft':['Block','Mob','Item','Biom','Baumaterial'],'Freizeit':['Film oder Serie','Sportart','Hobby','Lied','Urlaubsziel']};
+var S=document.getElementById('s'),an=['Klassisch'],anz=6,zeit=0,art='punkte',L,stand,frei=[],takt,bst,kat,worte,wer,limit,beginn;
+function el(t,txt,p){var e=document.createElement(t);if(txt!=null)e.textContent=txt;(p||S).appendChild(e);return e}
+function knopf(txt,f,p){var b=el('button',txt,p);b.type='button';b.onclick=f;return b}
+function leer(){clearInterval(takt);S.textContent='';S.classList.remove('rein');void S.offsetWidth;S.classList.add('rein');scrollTo(0,0)}
 function misch(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
-function zeig(t){$('kat').textContent=t==='Zufall'?'Bunt gemischt aus allen Themen.':TH[t].join(' · ')}
-wahl($('themen'),Object.keys(TH).concat('Zufall'),function(t){return t==='Zufall'?'🎲 Zufall':t},thema,function(t){thema=t;zeig(t)});zeig(thema);
-wahl($('zeiten'),[0,60,90,120],function(z){return z?z+' s':'ohne'},0,function(z){zeit=z});
-function seite(id){['start','runde','punkte'].forEach(function(x){$(x).hidden=x!==id});scrollTo(0,0)}
+function reihe(titel,werte,gewaehlt,f){el('p',titel);var d=el('div');werte.forEach(function(w){var b=knopf(w[1],function(){f(w[0]);[].forEach.call(d.children,function(x,i){x.setAttribute('aria-pressed',gewaehlt(werte[i][0]))})},d);b.setAttribute('aria-pressed',gewaehlt(w[0]))})}
+var namenText='';
+function start(){leer();
+ el('p','Wer spielt? Ein Name pro Zeile.');var t=el('textarea');t.rows=4;t.value=namenText;t.oninput=function(){namenText=t.value};
+ var alle=Object.keys(TH);
+ reihe('Themen (mehrere möglich)',alle.map(function(k){return[k,k]}).concat([['*','✅ Alle']]),function(k){return k==='*'?an.length===alle.length:an.indexOf(k)>=0},function(k){if(k==='*')an=an.length===alle.length?['Klassisch']:alle.slice();else{var i=an.indexOf(k);if(i<0)an.push(k);else if(an.length>1)an.splice(i,1)}});
+ reihe('Kategorien pro Runde',[3,4,5,6,8,10].map(function(n){return[n,n]}),function(n){return n===anz},function(n){anz=n});
+ reihe('Zeit',[[0,'ohne'],[60,'60 s'],[90,'90 s'],[120,'120 s']],function(z){return z===zeit},function(z){zeit=z});
+ reihe('Was kommt ins Handy?',[['punkte','Nur Punkte'],['worte','Wörter + Punkte']],function(a){return a===art},function(a){art=a});
+ var b=knopf('Los geht’s',function(){L=t.value.split('\n').map(function(x){return x.trim()}).filter(function(x,i,a){return x&&a.indexOf(x)===i});if(!L.length){t.focus();return}stand={};L.forEach(function(n){stand[n]=0});frei=[];runde()});b.className='go';b.dataset.a='start'}
 function runde(){
  if(!frei.length)frei=misch('ABCDEFGHIJKLMNOPRSTUVWZ'.split(''));
- $('buchstabe').textContent=frei.pop();
- kat=thema==='Zufall'?misch([].concat.apply([],Object.values(TH))).slice(0,6):TH[thema];
- $('liste').textContent='';kat.forEach(function(k){var l=document.createElement('li');l.textContent=k;$('liste').appendChild(l)});
- var ende=Date.now()+zeit*1000;clearInterval(takt);$('uhr').textContent='';
- if(zeit){var t=function(){var r=Math.max(0,Math.ceil((ende-Date.now())/1000));$('uhr').textContent='⏱️ '+r+' s';if(!r)stopp()};takt=setInterval(t,250);t()}
- seite('runde')}
-function tafel(){$('tafel').textContent='';spieler.forEach(function(n){var p=document.createElement('p'),s=document.createElement('b');s.textContent=n+': '+stand[n];p.appendChild(s);p.appendChild(document.createElement('br'));
- [5,10,20,-5].forEach(function(w){var b=document.createElement('button');b.textContent=(w>0?'+':'')+w;b.onclick=function(){stand[n]=Math.max(0,stand[n]+w);tafel()};p.appendChild(b)});$('tafel').appendChild(p)})}
-function stopp(){clearInterval(takt);tafel();seite('punkte')}
-$('los').onclick=function(){spieler=$('namen').value.split(',').map(function(x){return x.trim()}).filter(Boolean);if(!spieler.length)spieler=['Team'];spieler=spieler.filter(function(n,i){return spieler.indexOf(n)===i});stand={};spieler.forEach(function(n){stand[n]=0});frei=[];runde()};
-$('stopp').onclick=stopp;$('weiter').onclick=runde;$('neu').onclick=function(){seite('start')};
-</script><script src="wach.js?v=1"></script></body></html>
+ bst=frei.pop();var pool=[].concat.apply([],an.map(function(k){return TH[k]}));
+ kat=an.length===1&&anz>=pool.length?pool:misch(pool).slice(0,anz);worte={};wer=0;limit=zeit;
+ leer();var p=el('p');p.id='bst';var n=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ takt=setInterval(function(){p.textContent='ABCDEFGHIJKLMNOPRSTUVWZ'[Math.random()*23|0];if(still||++n>14){clearInterval(takt);p.textContent=bst;p.className='rein';window.ton&&ton('gruen');setTimeout(art==='worte'?weitergeben:zusammen,900)}},80)}
+function uhr(ende,fertig){var u=el('p');var f=function(){var r=Math.max(0,Math.ceil((ende-Date.now())/1000));u.textContent='⏱️ '+r+' s';if(!r){clearInterval(takt);fertig()}};takt=setInterval(f,250);f()}
+function zusammen(){leer();el('p',bst).id='bst';var l=el('ul');kat.forEach(function(k){el('li',k,l)});el('p','Schreibt auf Papier. Wer fertig ist, ruft Stopp.');if(zeit)uhr(Date.now()+zeit*1000,punkte);knopf('✋ Stopp',punkte).className='go'}
+function weitergeben(){leer();el('h3','📱 Gib das Handy an '+L[wer]);el('p','Die anderen schauen weg.'+(limit?' Zeit: '+limit+' s':' Deine Zeit gilt dann für alle anderen.'));knopf('Ich bin '+L[wer]+', los',tippen).className='go'}
+function tippen(){leer();el('h3',L[wer]+' · Buchstabe '+bst);var f=kat.map(function(k){el('p',k);var i=el('input');i.autocomplete='off';return i});beginn=Date.now();
+ function fertig(){clearInterval(takt);worte[L[wer]]=f.map(function(i){return i.value.trim()});if(!limit)limit=Math.max(15,Math.round((Date.now()-beginn)/1000));if(++wer<L.length)weitergeben();else aufdecken()}
+ if(limit)uhr(beginn+limit*1000,fertig);knopf('✋ Stopp, fertig',fertig).className='go'}
+function norm(w){return w.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')}
+function aufdecken(){var k=0,aus={},rund={};L.forEach(function(n){rund[n]=0});
+ function zeig(){leer();el('h3','🥁 '+kat[k]+' mit '+bst);
+  var gut=function(n){return !aus[k+n]&&norm(worte[n][k]).charAt(0)===bst.toLowerCase()};
+  var pkt=function(n){if(!gut(n))return 0;var g=L.filter(gut);if(g.length===1&&L.length>1)return 20;return g.some(function(m){return m!==n&&norm(worte[m][k])===norm(worte[n][k])})?5:10};
+  L.forEach(function(n,i){var b=knopf(n+': '+(worte[n][k]||'nichts')+'  +'+pkt(n),function(){aus[k+n]=!aus[k+n];zeig()});b.style.cssText='display:block;width:100%;margin:6px 0';b.className='rein';b.style.animationDelay=i*.12+'s';b.style.animationFillMode='backwards'});
+  el('p','Falsches Wort? Antippen, dann zählt es nicht.');
+  knopf(k<kat.length-1?'Nächste Kategorie':'Ergebnis',function(){L.forEach(function(n){rund[n]+=pkt(n)});if(++k<kat.length)zeig();else{L.forEach(function(n){stand[n]+=rund[n]});ende()}}).className='go'}
+ zeig()}
+function punkte(){leer();var neu={};L.forEach(function(n){neu[n]=0});el('p','Punkte: 5 doppelt, 10 einmalig, 20 als Einzige.');
+ L.forEach(function(n){var h=el('p'),d=el('div');var z=function(){h.textContent=n+': '+neu[n]};z();[5,10,20,-5].forEach(function(w){knopf((w>0?'+':'')+w,function(){neu[n]=Math.max(0,neu[n]+w);z()},d)})});
+ knopf('Ergebnis',function(){L.forEach(function(n){stand[n]+=neu[n]});ende()}).className='go'}
+function ende(){leer();el('h3','🏆 Stand');L.slice().sort(function(a,b){return stand[b]-stand[a]}).forEach(function(n){el('p',n+': '+stand[n])});knopf('Nächste Runde',runde).className='go';knopf('Neues Spiel',start)}
+start();
+})();
+</script><script src="regeln.js?v=3"></script><script src="ton.js?v=2"></script><script src="wach.js?v=1"></script></body></html>
