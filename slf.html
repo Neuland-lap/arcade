@@ -3,7 +3,7 @@
 <script src="einstellungen.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Stadt Land Fluss</title>
 <link rel="stylesheet" href="arcade.css">
-<style>#s button[aria-pressed=true]{background:#1d1640;border-color:#1d1640;color:#fff}#s textarea,#s input,#s select{font:inherit;width:100%;box-sizing:border-box}#bst{font-size:6rem;font-weight:800;text-align:center;margin:0}.rein{animation:rein .35s ease-out}@keyframes rein{from{opacity:0;transform:scale(.6)}}</style></head>
+<style>#s button[aria-pressed=true]{background:#1d1640;border-color:#1d1640;color:#fff}#s textarea,#s input,#s select{font:inherit;width:100%;box-sizing:border-box}#bst{font-size:6rem;font-weight:800;text-align:center;margin:0}.rein{animation:rein .35s ease-out}.zeile{display:flex;align-items:center;gap:6px;margin:8px 0;animation-fill-mode:backwards}.zeile span{flex:1;font-weight:700;overflow-wrap:anywhere}#s .zeile button{padding:8px 10px;margin:0;flex:none}#s .zeile button[aria-pressed=true]{background:#fff;border-color:#1d1640;border-width:4px}@keyframes rein{from{opacity:0;transform:scale(.6)}}</style></head>
 <body><section class="view bg-block"><a class="go back" id="zurueck" href="./">‹ Arcade</a><h2>🌍 Stadt Land Fluss</h2><div class="card" id="s"></div></section>
 <script src="arcade.js?v=11"></script>
 <script>
@@ -37,14 +37,17 @@ function tippen(){leer();el('h3',L[wer]+' · Buchstabe '+bst);var f=kat.map(func
  function fertig(){clearInterval(takt);worte[L[wer]]=f.map(function(i){return i.value.trim()});if(!limit)limit=Math.max(15,Math.round((Date.now()-beginn)/1000));if(++wer<L.length)weitergeben();else aufdecken()}
  if(limit)uhr(beginn+limit*1000,fertig);knopf('✋ Stopp, fertig',fertig).className='go'}
 function norm(w){return w.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')}
-function aufdecken(){var k=0,aus={},rund={};L.forEach(function(n){rund[n]=0});
- function zeig(){leer();el('h3','🥁 '+kat[k]+' mit '+bst);
-  var gut=function(n){return !aus[k+n]&&norm(worte[n][k]).charAt(0)===bst.toLowerCase()};
-  var pkt=function(n){if(!gut(n))return 0;var g=L.filter(gut);if(g.length===1&&L.length>1)return 20;return g.some(function(m){return m!==n&&norm(worte[m][k])===norm(worte[n][k])})?5:10};
-  L.forEach(function(n,i){var b=knopf(n+': '+(worte[n][k]||'nichts')+'  +'+pkt(n),function(){aus[k+n]=!aus[k+n];zeig()});b.style.cssText='display:block;width:100%;margin:6px 0';b.className='rein';b.style.animationDelay=i*.12+'s';b.style.animationFillMode='backwards'});
-  el('p','Falsches Wort? Antippen, dann zählt es nicht.');
-  knopf(k<kat.length-1?'Nächste Kategorie':'Ergebnis',function(){L.forEach(function(n){rund[n]+=pkt(n)});if(++k<kat.length)zeig();else{L.forEach(function(n){stand[n]+=rund[n]});ende()}}).className='go'}
- zeig()}
+function aufdecken(){var k=0,urteil={};
+ function gut(k,n){var w=norm(worte[n][k]),u=urteil[k+'|'+n];if(!w)return false;return u===undefined?w.charAt(0)===norm(bst):u}
+ function pkt(k,n){if(!gut(k,n))return 0;var g=L.filter(function(m){return gut(k,m)});if(g.length===1&&L.length>1)return 20;return g.some(function(m){return m!==n&&norm(worte[m][k])===norm(worte[n][k])})?5:10}
+ function zeig(neu){leer();if(!neu)S.classList.remove('rein');el('h3','🥁 '+kat[k]+' mit '+bst);
+  L.forEach(function(n,i){var z=el('div');z.className='zeile';if(neu){z.className+=' rein';z.style.animationDelay=i*.35+'s'}
+   el('span',n+': '+(worte[n][k]||'nichts')+'  +'+pkt(k,n),z);
+   [['✅',true,'richtig'],['❌',false,'falsch']].forEach(function(a){var b=knopf(a[0],function(){urteil[k+'|'+n]=a[1];zeig()},z);b.setAttribute('aria-label',a[2]);b.setAttribute('aria-pressed',!!worte[n][k]&&gut(k,n)===a[1]);b.disabled=!worte[n][k]})});
+  el('p','Verschrieben? Mit ✅ zählt das Wort trotzdem.');
+  if(k>0)knopf('‹ Zurück',function(){k--;zeig()});
+  knopf(k<kat.length-1?'Nächste Kategorie':'Ergebnis',function(){if(k<kat.length-1){k++;zeig(true);window.ton&&ton('gruen')}else{L.forEach(function(n){kat.forEach(function(x,c){stand[n]+=pkt(c,n)})});ende()}}).className='go'}
+ zeig(true)}
 function punkte(){leer();var neu={};L.forEach(function(n){neu[n]=0});el('p','Punkte: 5 doppelt, 10 einmalig, 20 als Einzige.');
  L.forEach(function(n){var h=el('p'),d=el('div');var z=function(){h.textContent=n+': '+neu[n]};z();[5,10,20,-5].forEach(function(w){knopf((w>0?'+':'')+w,function(){neu[n]=Math.max(0,neu[n]+w);z()},d)})});
  knopf('Ergebnis',function(){L.forEach(function(n){stand[n]+=neu[n]});ende()}).className='go'}
