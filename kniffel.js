@@ -12,11 +12,11 @@ function total(p){
 function draw(m){
  if(!S){e.innerHTML='<p><b>Wer würfelt?</b> Ein Name pro Zeile.</p><textarea id="kn" placeholder="Anna&#10;Tom"></textarea><button class="main" data-a="start">Block öffnen</button><div class="msg">'+(m||'')+'</div>';return}
  var tot=S.n.map(function(_,p){return total(p)});
- function line(label,f){return '<tr><th>'+label+'</th>'+tot.map(function(t){return '<td><b>'+f(t)+'</b></td>'}).join('')+'</tr>'}
- function cells(c,i){return '<tr><td>'+c[0]+'</td>'+S.n.map(function(_,p){return '<td><select data-p="'+p+'" data-i="'+i+'" aria-label="'+c[0]+'"><option value="">–</option>'+c[1].map(function(x){return '<option'+(S.v[p][i]===String(x)?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td>'}).join('')+'</tr>'}
+ function line(label,f){return '<tr><th>'+label+'</th>'+tot.map(function(t){return '<td><b>'+f(t)+'</b></td>'}).join('')+'<th>'+label+'</th></tr>'}
+ function cells(c,i){return '<tr><td>'+c[0]+'</td>'+S.n.map(function(_,p){return '<td><select data-p="'+p+'" data-i="'+i+'" aria-label="'+c[0]+'"><option value="">–</option>'+c[1].map(function(x){return '<option'+(S.v[p][i]===String(x)?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td>'}).join('')+'<td>'+c[0]+'</td></tr>'}
  var done=S.v.every(function(v){return all.every(function(_,i){return v[i]!==undefined&&v[i]!==''})});
  var max=Math.max.apply(null,tot.map(function(t){return t.t}));
- var h='<div class="scroll"><table><tr><th></th>'+S.n.map(function(n){return '<th>'+esc(n)+'</th>'}).join('')+'</tr>'+up.map(cells).join('')+line('Oben',function(t){return t.u})+line('Bonus',function(t){return t.b?'35':'noch '+(63-t.u)})+low.map(function(c,i){return cells(c,i+6)}).join('')+line('Unten',function(t){return t.l})+line('Gesamt',function(t){return t.t})+'</table></div>';
+ var h='<div class="scroll"><table><tr><th></th>'+S.n.map(function(n){return '<th>'+esc(n)+'</th>'}).join('')+'<th></th></tr>'+up.map(cells).join('')+line('Oben',function(t){return t.u})+line('Bonus',function(t){return t.b?'35':'noch '+(63-t.u)})+low.map(function(c,i){return cells(c,i+6)}).join('')+line('Unten',function(t){return t.l})+line('Gesamt',function(t){return t.t})+'</table></div>';
  if(done)h+='<div class="msg">🏆 '+S.n.filter(function(_,p){return tot[p].t===max}).map(esc).join(' und ')+' mit '+max+' Punkten!</div>';
  e.innerHTML=h+'<p><small>„–“ heißt noch offen, 0 heißt gestrichen.</small></p><button data-a="new">Neuer Block</button>';
 }
