@@ -105,7 +105,7 @@ if($('b'))$('b').onchange=function(ev){if(ev.target.id==='bl'){B.low=ev.target.c
 
 document.querySelectorAll('.deko').forEach(function(d){d.dataset.z.split(',').forEach(function(z,i){var c=document.createElement('i');c.textContent=z;c.style.cssText='left:'+(i%2?84-i:2+i)+'%;top:'+(4+i*16)+'%;color:hsl('+i*60+' 80% 45%);rotate:'+(i%2?12:-12)+'deg;animation-delay:-'+i+'s';d.appendChild(c)})});
 var els=document.querySelectorAll('.r');
-if(window.IntersectionObserver){var io=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:0,rootMargin:"0px 0px 30% 0px"});els.forEach(function(x){io.observe(x)})}else els.forEach(function(x){x.classList.add('on')});
+if(window.IntersectionObserver){var io=new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.08});els.forEach(function(x){io.observe(x)})}else els.forEach(function(x){x.classList.add('on')});
 var old=load('arcade-p10-runde');
 if($('a')){if(A&&old&&old.p&&old.p.length===A.p.length)draft=old;else fresh();
 drawA()}
